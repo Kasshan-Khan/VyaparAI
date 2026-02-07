@@ -11,7 +11,8 @@ import {
   InputOTPSlot,
 } from "@/components/ui/input-otp";
 import { toast } from "@/hooks/use-toast";
-import { lookupBusiness, useAuth } from "@/lib/auth";
+import { useAuth } from "@/lib/auth";
+import { api } from "@/lib/api";
 import DynamicBackground from "@/components/DynamicBackground";
 
 const HCAPTCHA_SITE_KEY = "10000000-ffff-ffff-ffff-000000000000";
@@ -31,11 +32,16 @@ const Login = () => {
   const [otp, setOtp] = useState("");
   const [loading, setLoading] = useState(false);
 
-  const handleRegNoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleRegNoChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value;
     setRegistrationNo(value);
-    const match = lookupBusiness(value.trim());
-    setBusinessName(match || "");
+
+    if (value.trim().length > 3) { // Simple debounce/threshold
+      const business = await api.lookupBusiness(value.trim());
+      setBusinessName(business || "");
+    } else {
+      setBusinessName("");
+    }
   };
 
   const onCaptchaVerify = useCallback((token: string) => {
@@ -83,7 +89,7 @@ const Login = () => {
     });
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!otp || otp.length < 6) {
       toast({
@@ -94,22 +100,34 @@ const Login = () => {
       return;
     }
     setLoading(true);
-    setTimeout(() => {
-      login({
-        ownerName: "User",
-        businessName,
-        email: "",
-        phone: "",
+
+    try {
+      const { user, token } = await api.login({
         registrationNo,
-        location: "",
+        password
       });
+
+      // Store token for future requests
+      localStorage.setItem("vyaparai_token", token);
+
+      // Update auth state
+      login(user);
+
       setLoading(false);
       toast({
         title: "Login Successful",
-        description: `Welcome back, ${businessName}!`,
+        description: `Welcome back, ${user.businessName}!`,
       });
       setTimeout(() => navigate("/"), 1200);
-    }, 1500);
+
+    } catch (error: any) {
+      setLoading(false);
+      toast({
+        title: "Login Failed",
+        description: error.message,
+        variant: "destructive",
+      });
+    }
   };
 
   return (

@@ -11,10 +11,20 @@ const generateToken = (userId) => {
 // SIGNUP
 exports.signup = async (req, res) => {
   try {
-    const { name, email, password } = req.body;
+    const { ownerName, businessName, email, phone, registrationNo, location, password } = req.body;
 
-    if (!name || !email || !password) {
-      return res.status(400).json({ msg: "All fields are required" });
+    // Validate all required fields
+    const missingFields = [];
+    if (!ownerName) missingFields.push("ownerName");
+    if (!businessName) missingFields.push("businessName");
+    if (!email) missingFields.push("email");
+    if (!phone) missingFields.push("phone");
+    if (!registrationNo) missingFields.push("registrationNo");
+    if (!location) missingFields.push("location");
+    if (!password) missingFields.push("password");
+
+    if (missingFields.length > 0) {
+      return res.status(400).json({ msg: `Missing required fields: ${missingFields.join(", ")}` });
     }
 
     const existingUser = await User.findOne({ email });
@@ -25,8 +35,12 @@ exports.signup = async (req, res) => {
     const hashedPassword = await bcrypt.hash(password, 10);
 
     const user = await User.create({
-      name,
+      ownerName,
+      businessName,
       email,
+      phone,
+      registrationNo,
+      location,
       password: hashedPassword
     });
 
@@ -34,20 +48,26 @@ exports.signup = async (req, res) => {
 
   } catch (err) {
     console.error("Signup Error:", err);
-    res.status(500).json({ msg: "Server error" });
+    res.status(500).json({ msg: "Server error", error: err.message });
   }
 };
 
 // LOGIN
 exports.login = async (req, res) => {
   try {
-    const { email, password } = req.body;
+    const { email, registrationNo, password } = req.body;
 
-    if (!email || !password) {
-      return res.status(400).json({ msg: "All fields are required" });
+    if ((!email && !registrationNo) || !password) {
+      return res.status(400).json({ msg: "Please provide email/registration number and password" });
     }
 
-    const user = await User.findOne({ email });
+    let user;
+    if (registrationNo) {
+      user = await User.findOne({ registrationNo });
+    } else {
+      user = await User.findOne({ email });
+    }
+
     if (!user) {
       return res.status(400).json({ msg: "Invalid credentials" });
     }
@@ -63,13 +83,33 @@ exports.login = async (req, res) => {
       token,
       user: {
         id: user._id,
-        name: user.name,
-        email: user.email
+        ownerName: user.ownerName,
+        businessName: user.businessName,
+        email: user.email,
+        registrationNo: user.registrationNo
       }
     });
 
   } catch (err) {
     console.error("Login Error:", err);
+    res.status(500).json({ msg: "Server error" });
+  }
+};
+
+// LOOKUP BUSINESS
+exports.lookupBusiness = async (req, res) => {
+  try {
+    const { registrationNo } = req.body;
+    if (!registrationNo) return res.status(400).json({ msg: "Registration No required" });
+
+    const user = await User.findOne({ registrationNo });
+    if (user) {
+      return res.json({ businessName: user.businessName });
+    } else {
+      return res.status(404).json({ msg: "Business not found" });
+    }
+  } catch (err) {
+    console.error("Lookup Error:", err);
     res.status(500).json({ msg: "Server error" });
   }
 };

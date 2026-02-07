@@ -6,6 +6,7 @@ const dotenv = require("dotenv");
 dotenv.config();
 
 const authRouter = require("./routes/authRouter");
+const invoiceRouter = require("./routes/invoiceRouter");
 
 const app = express();
 
@@ -13,6 +14,7 @@ app.use(cors());
 app.use(express.json());
 
 app.use("/api/auth", authRouter);
+app.use("/api/invoices", invoiceRouter);
 
 app.get("/", (req, res) => {
     res.json({ message: "Backend running 🚀" });

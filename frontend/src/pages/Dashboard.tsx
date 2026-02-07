@@ -1,7 +1,8 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import Navbar from "@/components/Navbar";
 import { useAuth } from "@/lib/auth";
+import { api } from "@/lib/api";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -54,7 +55,7 @@ const mockInvoices = [
   { id: "INV-010", vendor: "Larsen & Toubro", type: "Sales", amount: 1120000, date: "2026-01-12", status: "Under Review", riskScore: 55, anomalyType: "Benford's Law" },
 ];
 
-type SortField = "id" | "vendor" | "amount" | "date" | "riskScore";
+type SortField = "_id" | "vendor" | "amount" | "invoiceDate" | "riskScore";
 type SortDir = "asc" | "desc";
 
 const Dashboard = () => {
@@ -69,10 +70,10 @@ const Dashboard = () => {
 
   const [search, setSearch] = useState("");
   const [typeFilter, setTypeFilter] = useState<"All" | "Sales" | "Purchase">("All");
-  const [sortField, setSortField] = useState<SortField>("date");
+  const [sortField, setSortField] = useState<SortField>("invoiceDate" as any); // invoiceDate is not in strict SortField yet, need to update type or map it
   const [sortDir, setSortDir] = useState<SortDir>("desc");
 
-  const toggleSort = (field: SortField) => {
+  const toggleSort = (field: SortField | "_id") => {
     if (sortField === field) {
       setSortDir(sortDir === "asc" ? "desc" : "asc");
     } else {
@@ -81,8 +82,33 @@ const Dashboard = () => {
     }
   };
 
+  const [invoices, setInvoices] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  const fetchInvoices = async () => {
+    try {
+      const data = await api.getInvoices();
+      setInvoices(data);
+    } catch (error) {
+      console.error("Failed to fetch invoices:", error);
+      toast({
+        title: "Error fetching invoices",
+        description: "Could not load invoice data.",
+        variant: "destructive",
+      });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    if (isLoggedIn) {
+      fetchInvoices();
+    }
+  }, [isLoggedIn]);
+
   const filteredInvoices = useMemo(() => {
-    let data = [...mockInvoices];
+    let data = [...invoices];
 
     if (typeFilter !== "All") {
       data = data.filter((inv) => inv.type === typeFilter);
@@ -92,9 +118,9 @@ const Dashboard = () => {
       const q = search.toLowerCase();
       data = data.filter(
         (inv) =>
-          inv.id.toLowerCase().includes(q) ||
-          inv.vendor.toLowerCase().includes(q) ||
-          inv.status.toLowerCase().includes(q)
+          (inv._id && inv._id.toLowerCase().includes(q)) ||
+          (inv.vendor && inv.vendor.toLowerCase().includes(q)) ||
+          (inv.status && inv.status.toLowerCase().includes(q))
       );
     }
 
@@ -110,7 +136,7 @@ const Dashboard = () => {
     });
 
     return data;
-  }, [search, typeFilter, sortField, sortDir]);
+  }, [invoices, search, typeFilter, sortField, sortDir]);
 
   const totalSales = mockInvoices
     .filter((i) => i.type === "Sales")
@@ -123,11 +149,40 @@ const Dashboard = () => {
     (i) => i.status === "Pending" || i.status === "Under Review"
   ).length;
 
-  const handleUpload = (type: "Sales" | "Purchase") => {
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const [uploadType, setUploadType] = useState<"Sales" | "Purchase">("Sales");
+
+  const handleUploadClick = (type: "Sales" | "Purchase") => {
+    setUploadType(type);
+    fileInputRef.current?.click();
+  };
+
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    // Reset input so same file can be selected again if needed
+    e.target.value = "";
+
     toast({
-      title: `${type} Invoice Upload`,
-      description: `Upload feature will be available when backend is connected.`,
+      title: "Uploading...",
+      description: `Uploading ${file.name} as ${uploadType} Invoice`,
     });
+
+    try {
+      await api.uploadInvoice(file);
+      toast({
+        title: "Upload Successful",
+        description: `${file.name} has been uploaded securely.`,
+      });
+    } catch (error: any) {
+      console.error(error);
+      toast({
+        title: "Upload Failed",
+        description: error.message || "Could not upload file.",
+        variant: "destructive",
+      });
+    }
   };
 
   const getRiskBadge = (score: number) => {
@@ -268,7 +323,7 @@ const Dashboard = () => {
         <div className="mb-8 grid gap-4 sm:grid-cols-2">
           <Card
             className="cursor-pointer border-dashed border-2 border-primary/30 bg-primary/5 transition-all hover:border-primary/60 hover:bg-primary/10"
-            onClick={() => handleUpload("Sales")}
+            onClick={() => handleUploadClick("Sales")}
           >
             <CardContent className="flex flex-col items-center justify-center py-10">
               <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-primary/10">
@@ -287,7 +342,7 @@ const Dashboard = () => {
 
           <Card
             className="cursor-pointer border-dashed border-2 border-accent-foreground/20 bg-accent/30 transition-all hover:border-accent-foreground/40 hover:bg-accent/50"
-            onClick={() => handleUpload("Purchase")}
+            onClick={() => handleUploadClick("Purchase")}
           >
             <CardContent className="flex flex-col items-center justify-center py-10">
               <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-accent">
@@ -352,7 +407,7 @@ const Dashboard = () => {
                 <TableHeader>
                   <TableRow className="bg-muted/30">
                     <TableHead>
-                      <button className="flex items-center gap-1 font-medium" onClick={() => toggleSort("id")}>
+                      <button className="flex items-center gap-1 font-medium" onClick={() => toggleSort("_id")}>
                         Invoice ID <ArrowUpDown className="h-3 w-3" />
                       </button>
                     </TableHead>
@@ -368,7 +423,7 @@ const Dashboard = () => {
                       </button>
                     </TableHead>
                     <TableHead>
-                      <button className="flex items-center gap-1 font-medium" onClick={() => toggleSort("date")}>
+                      <button className="flex items-center gap-1 font-medium" onClick={() => toggleSort("invoiceDate")}>
                         Date <ArrowUpDown className="h-3 w-3" />
                       </button>
                     </TableHead>
@@ -387,26 +442,26 @@ const Dashboard = () => {
                 <TableBody>
                   {filteredInvoices.map((inv) => (
                     <TableRow
-                      key={inv.id}
+                      key={inv._id}
                       className={
                         inv.riskScore >= 70
                           ? "bg-destructive/5 hover:bg-destructive/10"
                           : ""
                       }
                     >
-                      <TableCell className="font-mono text-sm font-medium">{inv.id}</TableCell>
-                      <TableCell>{inv.vendor}</TableCell>
+                      <TableCell className="font-mono text-sm font-medium">{inv._id.substring(0, 8)}...</TableCell>
+                      <TableCell>{inv.vendor || "Pending OCR"}</TableCell>
                       <TableCell>
                         <Badge variant="secondary" className="text-xs">
                           {inv.type}
                         </Badge>
                       </TableCell>
                       <TableCell className="font-medium">
-                        ₹{inv.amount.toLocaleString("en-IN")}
+                        ₹{inv.amount ? inv.amount.toLocaleString("en-IN") : "0"}
                       </TableCell>
-                      <TableCell className="text-muted-foreground">{inv.date}</TableCell>
+                      <TableCell className="text-muted-foreground">{inv.invoiceDate ? new Date(inv.invoiceDate).toLocaleDateString() : "Pending"}</TableCell>
                       <TableCell>{getStatusBadge(inv.status)}</TableCell>
-                      <TableCell className="text-xs text-muted-foreground">{inv.anomalyType}</TableCell>
+                      <TableCell className="text-xs text-muted-foreground">{inv.anomalyType || "None"}</TableCell>
                       <TableCell>{getRiskBadge(inv.riskScore)}</TableCell>
                       <TableCell>
                         <div className="flex items-center gap-1">
@@ -450,6 +505,13 @@ const Dashboard = () => {
           </CardContent>
         </Card>
       </main>
+      <input
+        type="file"
+        ref={fileInputRef}
+        className="hidden"
+        accept=".pdf,.doc,.docx,.xls,.xlsx,.csv,.jpg,.jpeg,.png"
+        onChange={handleFileChange}
+      />
     </div>
   );
 };

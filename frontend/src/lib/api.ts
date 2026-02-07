@@ -50,21 +50,27 @@ export const api = {
         formData.append("invoice", file);
 
         // Note: API_URL currently points to /api/auth, but invoices are at /api/invoices
-        // We construct the URL relative to the base API or manually fix it here.
-        // Assuming API_URL is http://localhost:5000/api/auth
         const baseUrl = API_URL.replace("/auth", "/invoices");
+        const uploadUrl = `${baseUrl}/upload`;
+        console.log("Uploading to:", uploadUrl); // DEBUG LOG
 
-        const response = await fetch(`${baseUrl}/upload`, {
-            method: "POST",
-            // Content-Type header is auto-set by browser for FormData
-            body: formData,
-        });
+        try {
+            const response = await fetch(uploadUrl, {
+                method: "POST",
+                // Content-Type header is auto-set by browser for FormData
+                body: formData,
+            });
 
-        const data = await response.json();
-        if (!response.ok) {
-            throw new Error(data.msg || "Upload failed");
+            const data = await response.json();
+            if (!response.ok) {
+                console.error("Upload Server Error response:", data); // DEBUG LOG
+                throw new Error(data.msg || "Upload failed");
+            }
+            return data;
+        } catch (error) {
+            console.error("Upload Network/Processing Error:", error); // DEBUG LOG
+            throw error;
         }
-        return data;
     },
 
     getInvoices: async () => {

@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect , useRef } from "react";
+import { useState, useMemo, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import Navbar from "@/components/Navbar";
 import { useAuth } from "@/lib/auth";
@@ -168,8 +168,14 @@ const Dashboard = () => {
   const [uploadType, setUploadType] = useState<"Sales" | "Purchase">("Sales");
 
   const handleUploadClick = (type: "Sales" | "Purchase") => {
+    console.log("Upload clicked for:", type); // DEBUG LOG
     setUploadType(type);
-    fileInputRef.current?.click();
+    if (fileInputRef.current) {
+      console.log("Triggering file input click"); // DEBUG LOG
+      fileInputRef.current.click();
+    } else {
+      console.error("File input ref is null"); // DEBUG LOG
+    }
   };
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -512,6 +518,13 @@ const Dashboard = () => {
           </Card>
         </motion.div>
       </motion.main>
+      <input
+        type="file"
+        ref={fileInputRef}
+        className="hidden"
+        accept=".pdf,.doc,.docx,.xls,.xlsx,.csv,.jpg,.jpeg,.png"
+        onChange={handleFileChange}
+      />
     </div>
   );
 };

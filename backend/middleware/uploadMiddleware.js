@@ -4,11 +4,16 @@ const path = require('path');
 // Set storage engine
 const storage = multer.diskStorage({
     destination: function (req, file, cb) {
+        console.log("Multer Destination called for:", file.originalname); // DEBUG LOG
+        const uploadPath = path.join(__dirname, '../uploads/invoices/');
+        console.log("Upload Path:", uploadPath); // DEBUG LOG
         cb(null, 'uploads/invoices/');
     },
     filename: function (req, file, cb) {
         // Generate unique filename: fieldname-timestamp-originalname
-        cb(null, file.fieldname + '-' + Date.now() + path.extname(file.originalname));
+        const filename = file.fieldname + '-' + Date.now() + path.extname(file.originalname);
+        console.log("Generated Filename:", filename); // DEBUG LOG
+        cb(null, filename);
     }
 });
 

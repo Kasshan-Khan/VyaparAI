@@ -1,0 +1,1 @@
+OCR API Error: {'error': '{"detail":{"error":"vision_api_error","message":"Vision API returned an error. Please try again.","request_id":"vision_95330af32da1"}}', 'status_code': 502}

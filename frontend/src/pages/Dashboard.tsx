@@ -22,14 +22,6 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogDescription,
-  DialogFooter,
-} from "@/components/ui/dialog";
-import {
   Upload,
   TrendingUp,
   TrendingDown,
@@ -81,9 +73,20 @@ const item = {
   show: { opacity: 1, y: 0, transition: { duration: 0.4, ease: "easeOut" as const } }
 };
 
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+
+// ... existing imports ...
+
 const Dashboard = () => {
   const { isLoggedIn, user } = useAuth();
   const navigate = useNavigate();
+  const [selectedInvoice, setSelectedInvoice] = useState<any>(null); // State for Audit Dialog
 
   useEffect(() => {
     if (!isLoggedIn) {
@@ -93,7 +96,7 @@ const Dashboard = () => {
 
   const [search, setSearch] = useState("");
   const [typeFilter, setTypeFilter] = useState<"All" | "Sales" | "Purchase">("All");
-  const [sortField, setSortField] = useState<SortField>("invoiceDate" as any); // invoiceDate is not in strict SortField yet, need to update type or map it
+  const [sortField, setSortField] = useState<SortField>("invoiceDate" as any);
   const [sortDir, setSortDir] = useState<SortDir>("desc");
 
   const toggleSort = (field: SortField | "_id") => {
@@ -174,7 +177,6 @@ const Dashboard = () => {
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [uploadType, setUploadType] = useState<"Sales" | "Purchase">("Sales");
-  const [selectedInvoice, setSelectedInvoice] = useState<any>(null);
 
   const handleUploadClick = (type: "Sales" | "Purchase") => {
     console.log("Upload clicked for:", type); // DEBUG LOG
@@ -188,57 +190,28 @@ const Dashboard = () => {
   };
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const files = e.target.files;
-    if (!files || files.length === 0) return;
+    const file = e.target.files?.[0];
+    if (!file) return;
 
-    // Reset input so same files can be selected again if needed
-    // Store files first because clearing value clears the file list
-    const fileList = Array.from(files);
+    // Reset input so same file can be selected again if needed
     e.target.value = "";
 
     toast({
-      title: "Upload Started",
-      description: `Uploading ${fileList.length} files as ${uploadType} Invoices...`,
+      title: "Uploading...",
+      description: `Uploading ${file.name} as ${uploadType} Invoice`,
     });
 
-    let successCount = 0;
-    let failCount = 0;
-
-    // Process files sequentially to avoid overwhelming the server/browser
-    for (const file of fileList) {
-      try {
-        toast({
-          title: "Uploading...",
-          description: `Processing ${file.name}...`,
-        });
-
-        await api.uploadInvoice(file, uploadType);
-        successCount++;
-
-      } catch (error: any) {
-        console.error(`Failed to upload ${file.name}:`, error);
-        failCount++;
-        toast({
-          title: "Upload Failed",
-          description: `Could not upload ${file.name}: ${error.message}`,
-          variant: "destructive",
-        });
-      }
-    }
-
-    // Final summary toast
-    if (successCount > 0) {
+    try {
+      await api.uploadInvoice(file, uploadType);
       toast({
-        title: "Upload Complete",
-        description: `Successfully uploaded ${successCount} invoices.${failCount > 0 ? ` (${failCount} failed)` : ""}`,
-        variant: failCount > 0 ? "default" : "default", // or success variant if available
+        title: "Upload Successful",
+        description: `${file.name} has been uploaded securely.`,
       });
-      // Refresh invoice list
-      fetchInvoices();
-    } else if (failCount > 0) {
+    } catch (error: any) {
+      console.error(error);
       toast({
         title: "Upload Failed",
-        description: "All file uploads failed.",
+        description: error.message || "Could not upload file.",
         variant: "destructive",
       });
     }
@@ -475,13 +448,13 @@ const Dashboard = () => {
                 <Table>
                   <TableHeader>
                     <TableRow className="bg-muted/30 hover:bg-muted/30">
-                      {["Invoice ID", "Vendor", "Customer", "Type", "Amount", "Date", "Status", "Anomaly Type", "Risk Score", "Actions"].map((head, i) => (
+                      {["Invoice ID", "Customer", "Type", "Amount", "Date", "Status", "Anomaly Type", "Risk Score", "Actions"].map((head, i) => (
                         <TableHead key={i}>
-                          {i < 6 || i === 8 ? (
+                          {i < 5 || i === 7 ? (
                             <button
                               className="flex items-center gap-1 font-semibold text-foreground/80 hover:text-foreground transition-colors"
-                              onClick={() => [0, 1, 3, 4, 7].includes(i) && toggleSort(
-                                ["id", "vendor", "", "amount", "date", "", "", "riskScore"][i] as SortField
+                              onClick={() => [0, 2, 3, 7].includes(i) && toggleSort(
+                                ["id", "", "amount", "date", "", "", "riskScore"][i] as SortField
                               )}
                             >
                               {head} <ArrowUpDown className="h-3 w-3 opacity-50" />
@@ -502,7 +475,6 @@ const Dashboard = () => {
                         <TableCell className="font-mono text-sm font-medium">
                           {inv.invoice_id || inv.id || String(inv._id).substring(0, 8).toUpperCase()}
                         </TableCell>
-                        <TableCell className="font-medium">{inv.vendor}</TableCell>
                         <TableCell className="font-medium text-muted-foreground">{inv.customer || "-"}</TableCell>
                         <TableCell>
                           <Badge variant="secondary" className="text-xs bg-muted/50">
@@ -563,82 +535,51 @@ const Dashboard = () => {
       </motion.main>
       <input
         type="file"
-        multiple
         ref={fileInputRef}
         className="hidden"
         accept=".pdf,.doc,.docx,.xls,.xlsx,.csv,.jpg,.jpeg,.png"
         onChange={handleFileChange}
       />
 
-      {/* Audit Report Dialog */}
       <Dialog open={!!selectedInvoice} onOpenChange={(open) => !open && setSelectedInvoice(null)}>
-        <DialogContent className="sm:max-w-md">
+        <DialogContent className="sm:max-w-[425px]">
           <DialogHeader>
-            <DialogTitle className="flex items-center gap-2">
-              <ShieldAlert className={`h-5 w-5 ${(selectedInvoice?.riskScore || 0) >= 70 ? "text-destructive" :
-                (selectedInvoice?.riskScore || 0) >= 40 ? "text-warning" : "text-success"
-                }`} />
-              Audit Report: {selectedInvoice?.invoice_id || "Unknown Invoice"}
-            </DialogTitle>
+            <DialogTitle>Audit Report: {selectedInvoice?.id || selectedInvoice?.invoice_id || "INV-???"}</DialogTitle>
             <DialogDescription>
-              Risk assessment for {selectedInvoice?.vendor}
+              Detailed risk analysis for this invoice.
             </DialogDescription>
           </DialogHeader>
-
-          <div className="space-y-4 py-2">
-            {/* Score Display */}
-            <div className="flex items-center justify-between rounded-lg border p-3 bg-muted/30">
-              <span className="text-sm font-medium">Risk Score</span>
-              <div className="flex items-center gap-2">
-                <span className={`text-2xl font-bold ${(selectedInvoice?.riskScore || 0) >= 70 ? "text-destructive" :
-                  (selectedInvoice?.riskScore || 0) >= 40 ? "text-warning" : "text-success"
-                  }`}>
-                  {selectedInvoice?.riskScore || 0}/100
-                </span>
-                <Badge variant="outline" className={`${(selectedInvoice?.riskScore || 0) >= 70 ? "border-destructive text-destructive" :
-                  (selectedInvoice?.riskScore || 0) >= 40 ? "border-warning text-warning" : "border-success text-success"
-                  }`}>
-                  {selectedInvoice?.riskLevel || "Low"}
+          {selectedInvoice && (
+            <div className="grid gap-4 py-4">
+              {/* Score and Level */}
+              <div className="flex items-center justify-between">
+                <span className="font-semibold text-sm">Risk Score:</span>
+                <span>{getRiskBadge(selectedInvoice.riskScore || 0)}</span>
+              </div>
+              <div className="flex items-center justify-between">
+                <span className="font-semibold text-sm">Risk Level:</span>
+                <Badge variant={selectedInvoice.riskLevel === "High" ? "destructive" : selectedInvoice.riskLevel === "Medium" ? "secondary" : "outline"} className={selectedInvoice.riskLevel === "Low" ? "border-success/30 text-success bg-success/10" : ""}>
+                  {selectedInvoice.riskLevel || "Low"}
                 </Badge>
               </div>
+
+              {/* Reasons */}
+              <div className="space-y-2 pt-2 border-t border-border">
+                <h4 className="font-medium leading-none text-sm">Risk Factors Detected</h4>
+                {selectedInvoice.riskReasons && selectedInvoice.riskReasons.length > 0 ? (
+                  <ul className="list-disc pl-5 text-sm text-muted-foreground space-y-1">
+                    {selectedInvoice.riskReasons.map((reason: string, i: number) => (
+                      <li key={i}>{reason}</li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="text-sm text-green-600 flex items-center gap-2">
+                    <ShieldAlert className="h-4 w-4" /> No specific risk factors detected.
+                  </p>
+                )}
+              </div>
             </div>
-
-            {/* Reasons */}
-            <div className="space-y-2">
-              <h4 className="text-sm font-semibold">Analysis</h4>
-              {(selectedInvoice?.riskScore || 0) <= 30 ? (
-                <div className="rounded-md bg-success/10 p-3 text-sm text-success flex items-center gap-2">
-                  <div className="h-2 w-2 rounded-full bg-success" />
-                  Low Risk - Everything normal
-                </div>
-              ) : (
-                <ul className="space-y-2">
-                  {selectedInvoice?.riskReasons && selectedInvoice.riskReasons.length > 0 ? (
-                    selectedInvoice.riskReasons.map((reason: string, idx: number) => (
-                      <li key={idx} className="rounded-md bg-destructive/5 p-2 text-sm text-destructive border border-destructive/10 flex items-start gap-2">
-                        <span className="mt-1 h-1.5 w-1.5 rounded-full bg-destructive shrink-0" />
-                        {reason}
-                      </li>
-                    ))
-                  ) : (
-                    <li className="text-sm text-muted-foreground">High risk detected but no specific reasons found.</li>
-                  )}
-                </ul>
-              )}
-            </div>
-
-            {/* Breakdown if needed, or keep it simple as requested */}
-          </div>
-
-          <DialogFooter className="sm:justify-start">
-            <Button
-              type="button"
-              variant="secondary"
-              onClick={() => setSelectedInvoice(null)}
-            >
-              Close
-            </Button>
-          </DialogFooter>
+          )}
         </DialogContent>
       </Dialog>
     </div>

@@ -70,26 +70,21 @@ async def upload_invoice(file: UploadFile = File(...)):
     
     # 2.5 Risk Calculation
     from risk_engine import calculate_risk_score
-    from service import check_invoice_duplicate # Import new function
+    from service import check_is_duplicate
+
+    # Check for duplicates using the extracted invoice number and vendor
+    invoice_number = extracted_data.get("invoice_number")
+    vendor_name = extracted_data.get("vendor_name")
     
-    # Check for duplicates
-    dup_status = check_invoice_duplicate(
-        extracted_data.get("invoice_number"),
-        extracted_data.get("vendor_name"),
-        extracted_data.get("total_amount"),
-        extracted_data.get("date")
-    )
+    is_duplicate = False
+    if invoice_number:
+        is_duplicate = check_is_duplicate(invoice_number, vendor_name)
     
-    if dup_status == "strict":
-        extracted_data["is_duplicate"] = True
-        extracted_data["duplicate_type"] = "strict"
-    elif dup_status == "potential":
-        extracted_data["is_duplicate"] = True
-        extracted_data["duplicate_type"] = "potential"
-    else:
-        extracted_data["is_duplicate"] = False
-    
-    # Mock vendor/compliance data (same as before)
+    # Inject duplicate status into invoice data for risk engine
+    extracted_data["is_duplicate"] = is_duplicate
+
+    # Mock vendor/compliance data for now (since we don't have full DB lookup here yet)
+    # In a real scenario, we'd fetch these from `service.py` based on `extracted_data['vendor_name']`
     vendor_data = {"past_dispute": False, "invoice_frequency_spike": False}
     compliance_data = {"gst_mismatch": False, "missing_tax": False}
     

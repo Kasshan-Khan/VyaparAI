@@ -25,28 +25,11 @@ def calculate_risk_score(
         risk_reasons.append("Missing total amount")
 
     if invoice_data.get("is_duplicate", False):
-        if invoice_data.get("duplicate_type") == "strict":
-            # Strict duplicate = 100 risk immediately
-            return {
-                "risk_score": 100,
-                "risk_level": "High",
-                "risk_reasons": ["Duplicate Invoice ID Detected (Critical)"],
-                "breakdown": {
-                    "invoice_risk": 100,
-                    "vendor_risk": 0,
-                    "compliance_risk": 0
-                }
-            }
-        else:
-            # Potential duplicate
-            invoice_risk += 30
-            risk_reasons.append("Potential duplicate invoice detected")
-
-    if invoice_data.get("amount_anomaly", False):
-        invoice_risk += 20
-        risk_reasons.append("Invoice amount anomaly")
-
-    invoice_risk = min(invoice_risk, 50)
+        invoice_risk = 90  # Force high risk for duplicates
+        risk_reasons.append("Duplicate invoice detected")
+        # Ensure overall risk hits 90+
+        
+    invoice_risk = min(invoice_risk, 100)
 
     # 2 VENDOR-LEVEL RISK
     vendor_risk = 0
@@ -91,7 +74,13 @@ def calculate_risk_score(
     compliance_risk = min(compliance_risk, 20)
 
     # FINAL SCORE
-    risk_score = invoice_risk + vendor_risk + compliance_risk
+    # FINAL SCORE
+    # If duplicate, ensure risk is at least 90
+    if invoice_data.get("is_duplicate", False):
+        risk_score = 90
+    else:
+        risk_score = invoice_risk + vendor_risk + compliance_risk
+    
     risk_score = max(0, min(risk_score, 100))
 
     if risk_score <= 30:

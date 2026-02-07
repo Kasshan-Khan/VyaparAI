@@ -1,3 +1,4 @@
+import { useRef, useState } from "react";
 import { motion } from "framer-motion";
 import {
   ScanLine,
@@ -57,6 +58,42 @@ const item = {
   show: { opacity: 1, y: 0, transition: { duration: 0.5, ease: "easeOut" as const } },
 };
 
+const SpotlightCard = ({ children, className = "" }: { children: React.ReactNode; className?: string }) => {
+  const divRef = useRef<HTMLDivElement>(null);
+  const [position, setPosition] = useState({ x: 0, y: 0 });
+  const [opacity, setOpacity] = useState(0);
+
+  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (!divRef.current) return;
+    const rect = divRef.current.getBoundingClientRect();
+    setPosition({ x: e.clientX - rect.left, y: e.clientY - rect.top });
+  };
+
+  const handleMouseEnter = () => setOpacity(1);
+  const handleMouseLeave = () => setOpacity(0);
+
+  return (
+    <div
+      ref={divRef}
+      onMouseMove={handleMouseMove}
+      onMouseEnter={handleMouseEnter}
+      onMouseLeave={handleMouseLeave}
+      className={`group relative overflow-hidden rounded-xl border border-border bg-card shadow-sm transition-all duration-300 hover:shadow-xl hover:border-accent/40 hover:-translate-y-1 ${className}`}
+    >
+      <div
+        className="pointer-events-none absolute -inset-px opacity-0 transition duration-300 z-10"
+        style={{
+          opacity,
+          background: `radial-gradient(600px circle at ${position.x}px ${position.y}px, rgba(0,181,226,0.1), transparent 40%)`,
+        }}
+      />
+      <div className="relative z-20">
+        {children}
+      </div>
+    </div>
+  );
+};
+
 const FeaturesSection = () => {
   return (
     <section id="features" className="relative py-24 sm:py-32 bg-background">
@@ -86,17 +123,19 @@ const FeaturesSection = () => {
             <motion.div
               key={feature.title}
               variants={item}
-              className="group relative overflow-hidden rounded-md border border-border bg-card p-8 shadow-sm transition-all duration-300 hover:shadow-lg hover:border-accent/30 hover:-translate-y-1"
+              className="h-full"
             >
-              <div className={`mb-6 flex h-14 w-14 items-center justify-center rounded-md transition-colors duration-300 bg-secondary group-hover:bg-accent`}>
-                <feature.icon className="h-7 w-7 text-accent group-hover:text-accent-foreground" />
-              </div>
-              <h3 className="text-xl font-bold text-primary">
-                {feature.title}
-              </h3>
-              <p className="mt-3 text-base leading-relaxed text-muted-foreground">
-                {feature.description}
-              </p>
+              <SpotlightCard className="p-8 h-full">
+                <div className={`mb-6 flex h-14 w-14 items-center justify-center rounded-md transition-colors duration-300 bg-secondary group-hover:bg-accent`}>
+                  <feature.icon className="h-7 w-7 text-accent group-hover:text-accent-foreground" />
+                </div>
+                <h3 className="text-xl font-bold text-primary">
+                  {feature.title}
+                </h3>
+                <p className="mt-3 text-base leading-relaxed text-muted-foreground">
+                  {feature.description}
+                </p>
+              </SpotlightCard>
             </motion.div>
           ))}
         </motion.div>

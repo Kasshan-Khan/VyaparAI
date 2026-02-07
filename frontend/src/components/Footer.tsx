@@ -1,4 +1,4 @@
-import { ShieldCheck } from "lucide-react";
+import logo from "@/assets/logo.jpeg";
 
 const footerLinks = {
   Product: ["Features", "Pricing", "Integrations", "Changelog"],
@@ -14,10 +14,7 @@ const Footer = () => {
         <div className="grid gap-12 sm:grid-cols-2 lg:grid-cols-5">
           <div className="lg:col-span-1">
             <a href="#" className="flex items-center gap-2">
-              <ShieldCheck className="h-7 w-7 text-accent" />
-              <span className="text-xl font-bold text-white tracking-tight">
-                AuditFlow.ai
-              </span>
+              <img src={logo} alt="VyaparAI" className="h-12 w-auto object-contain rounded-md bg-white p-1" />
             </a>
             <p className="mt-4 text-sm leading-relaxed text-blue-100/60">
               AI-powered financial auditing for modern businesses. Detect fraud,
@@ -45,7 +42,7 @@ const Footer = () => {
 
         <div className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-white/10 pt-8 sm:flex-row">
           <p className="text-xs text-blue-100/40">
-            © {new Date().getFullYear()} AuditFlow.ai. All rights reserved.
+            © {new Date().getFullYear()} VyaparAI. All rights reserved.
           </p>
           <div className="flex gap-6">
             <a href="#" className="text-xs text-blue-100/40 transition-colors hover:text-white">Privacy</a>

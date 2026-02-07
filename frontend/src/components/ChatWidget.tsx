@@ -33,7 +33,7 @@ const ChatWidget = () => {
             <div className="rounded-xl rounded-tl-sm bg-accent px-4 py-3">
               <p className="text-sm text-foreground">
                 Hi! 👋 I can help you navigate the platform. Ask me anything
-                about AuditFlow.ai.
+                about VyaparAI.
               </p>
             </div>
           </div>

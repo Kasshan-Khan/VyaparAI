@@ -5,6 +5,10 @@
 /* VyaparAI Fintech — Bold Teal + Deep Navy + Gold Accents */
 
 @layer base {
+  html {
+     scroll-behavior: smooth;
+  }
+
   :root {
     /* MindBridge 'EAI Corporate Trust' Theme */
     /* Backgrounds: Clean White */

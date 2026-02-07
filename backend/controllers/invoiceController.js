@@ -53,7 +53,11 @@ const uploadInvoice = async (req, res) => {
             amount: extractedData.total_amount ? parseFloat(extractedData.total_amount) : 0,
             invoiceDate: extractedData.date ? new Date(extractedData.date) : null,
             invoice_id: extractedData.invoice_number || null,
-            customer: extractedData.customer_name || "Pending OCR", // Added customer mapping
+            customer: extractedData.customer_name || "Pending OCR",
+            // Risk Data
+            riskScore: extractedData.risk_score || 0,
+            riskLevel: extractedData.risk_level || "Low",
+            riskBreakdown: extractedData.breakdown || { invoice_risk: 0, vendor_risk: 0, compliance_risk: 0 }
         };
 
         // Add customer name if available

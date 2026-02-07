@@ -45,6 +45,16 @@ const invoiceSchema = new mongoose.Schema(
             type: Number,
             default: 0
         },
+        riskLevel: {
+            type: String,
+            enum: ["Low", "Medium", "High"],
+            default: "Low"
+        },
+        riskBreakdown: {
+            invoice_risk: { type: Number, default: 0 },
+            vendor_risk: { type: Number, default: 0 },
+            compliance_risk: { type: Number, default: 0 }
+        },
         anomalyType: {
             type: String,
             default: "None"

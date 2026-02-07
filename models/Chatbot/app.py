@@ -68,6 +68,19 @@ async def upload_invoice(file: UploadFile = File(...)):
     # 2. NLP Processing & JSON Arrangement
     extracted_data = parse_invoice_text(text)
     
+    # 2.5 Risk Calculation
+    from risk_engine import calculate_risk_score
+    
+    # Mock vendor/compliance data for now (since we don't have full DB lookup here yet)
+    # In a real scenario, we'd fetch these from `service.py` based on `extracted_data['vendor_name']`
+    vendor_data = {"past_dispute": False, "invoice_frequency_spike": False}
+    compliance_data = {"gst_mismatch": False, "missing_tax": False}
+    
+    risk_result = calculate_risk_score(extracted_data, vendor_data, compliance_data)
+    
+    # Merge risk data into extracted_data for persistence
+    extracted_data.update(risk_result)
+
     # 3. Persistence
     save_invoice(extracted_data)
 
@@ -75,6 +88,7 @@ async def upload_invoice(file: UploadFile = File(...)):
         "status": "success",
         "ocr_text": text,
         "extracted_data_json": extracted_data,
+        "risk_analysis": risk_result,
         "sarvam_raw": ocr_result
     }
 

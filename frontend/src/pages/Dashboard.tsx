@@ -22,6 +22,14 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+  DialogFooter,
+} from "@/components/ui/dialog";
+import {
   Upload,
   TrendingUp,
   TrendingDown,
@@ -166,6 +174,7 @@ const Dashboard = () => {
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [uploadType, setUploadType] = useState<"Sales" | "Purchase">("Sales");
+  const [selectedInvoice, setSelectedInvoice] = useState<any>(null);
 
   const handleUploadClick = (type: "Sales" | "Purchase") => {
     console.log("Upload clicked for:", type); // DEBUG LOG
@@ -179,28 +188,57 @@ const Dashboard = () => {
   };
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
+    const files = e.target.files;
+    if (!files || files.length === 0) return;
 
-    // Reset input so same file can be selected again if needed
+    // Reset input so same files can be selected again if needed
+    // Store files first because clearing value clears the file list
+    const fileList = Array.from(files);
     e.target.value = "";
 
     toast({
-      title: "Uploading...",
-      description: `Uploading ${file.name} as ${uploadType} Invoice`,
+      title: "Upload Started",
+      description: `Uploading ${fileList.length} files as ${uploadType} Invoices...`,
     });
 
-    try {
-      await api.uploadInvoice(file, uploadType);
+    let successCount = 0;
+    let failCount = 0;
+
+    // Process files sequentially to avoid overwhelming the server/browser
+    for (const file of fileList) {
+      try {
+        toast({
+          title: "Uploading...",
+          description: `Processing ${file.name}...`,
+        });
+
+        await api.uploadInvoice(file, uploadType);
+        successCount++;
+
+      } catch (error: any) {
+        console.error(`Failed to upload ${file.name}:`, error);
+        failCount++;
+        toast({
+          title: "Upload Failed",
+          description: `Could not upload ${file.name}: ${error.message}`,
+          variant: "destructive",
+        });
+      }
+    }
+
+    // Final summary toast
+    if (successCount > 0) {
       toast({
-        title: "Upload Successful",
-        description: `${file.name} has been uploaded securely.`,
+        title: "Upload Complete",
+        description: `Successfully uploaded ${successCount} invoices.${failCount > 0 ? ` (${failCount} failed)` : ""}`,
+        variant: failCount > 0 ? "default" : "default", // or success variant if available
       });
-    } catch (error: any) {
-      console.error(error);
+      // Refresh invoice list
+      fetchInvoices();
+    } else if (failCount > 0) {
       toast({
         title: "Upload Failed",
-        description: error.message || "Could not upload file.",
+        description: "All file uploads failed.",
         variant: "destructive",
       });
     }
@@ -508,9 +546,7 @@ const Dashboard = () => {
                               variant="ghost"
                               size="icon"
                               className="h-8 w-8 text-muted-foreground hover:text-foreground"
-                              onClick={() =>
-                                toast({ title: "Audit Report", description: `Generating report for ${inv.id}` })
-                              }
+                              onClick={() => setSelectedInvoice(inv)}
                             >
                               <BarChart3 className="h-4 w-4" />
                             </Button>
@@ -527,11 +563,84 @@ const Dashboard = () => {
       </motion.main>
       <input
         type="file"
+        multiple
         ref={fileInputRef}
         className="hidden"
         accept=".pdf,.doc,.docx,.xls,.xlsx,.csv,.jpg,.jpeg,.png"
         onChange={handleFileChange}
       />
+
+      {/* Audit Report Dialog */}
+      <Dialog open={!!selectedInvoice} onOpenChange={(open) => !open && setSelectedInvoice(null)}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <ShieldAlert className={`h-5 w-5 ${(selectedInvoice?.riskScore || 0) >= 70 ? "text-destructive" :
+                (selectedInvoice?.riskScore || 0) >= 40 ? "text-warning" : "text-success"
+                }`} />
+              Audit Report: {selectedInvoice?.invoice_id || "Unknown Invoice"}
+            </DialogTitle>
+            <DialogDescription>
+              Risk assessment for {selectedInvoice?.vendor}
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="space-y-4 py-2">
+            {/* Score Display */}
+            <div className="flex items-center justify-between rounded-lg border p-3 bg-muted/30">
+              <span className="text-sm font-medium">Risk Score</span>
+              <div className="flex items-center gap-2">
+                <span className={`text-2xl font-bold ${(selectedInvoice?.riskScore || 0) >= 70 ? "text-destructive" :
+                  (selectedInvoice?.riskScore || 0) >= 40 ? "text-warning" : "text-success"
+                  }`}>
+                  {selectedInvoice?.riskScore || 0}/100
+                </span>
+                <Badge variant="outline" className={`${(selectedInvoice?.riskScore || 0) >= 70 ? "border-destructive text-destructive" :
+                  (selectedInvoice?.riskScore || 0) >= 40 ? "border-warning text-warning" : "border-success text-success"
+                  }`}>
+                  {selectedInvoice?.riskLevel || "Low"}
+                </Badge>
+              </div>
+            </div>
+
+            {/* Reasons */}
+            <div className="space-y-2">
+              <h4 className="text-sm font-semibold">Analysis</h4>
+              {(selectedInvoice?.riskScore || 0) <= 30 ? (
+                <div className="rounded-md bg-success/10 p-3 text-sm text-success flex items-center gap-2">
+                  <div className="h-2 w-2 rounded-full bg-success" />
+                  Low Risk - Everything normal
+                </div>
+              ) : (
+                <ul className="space-y-2">
+                  {selectedInvoice?.riskReasons && selectedInvoice.riskReasons.length > 0 ? (
+                    selectedInvoice.riskReasons.map((reason: string, idx: number) => (
+                      <li key={idx} className="rounded-md bg-destructive/5 p-2 text-sm text-destructive border border-destructive/10 flex items-start gap-2">
+                        <span className="mt-1 h-1.5 w-1.5 rounded-full bg-destructive shrink-0" />
+                        {reason}
+                      </li>
+                    ))
+                  ) : (
+                    <li className="text-sm text-muted-foreground">High risk detected but no specific reasons found.</li>
+                  )}
+                </ul>
+              )}
+            </div>
+
+            {/* Breakdown if needed, or keep it simple as requested */}
+          </div>
+
+          <DialogFooter className="sm:justify-start">
+            <Button
+              type="button"
+              variant="secondary"
+              onClick={() => setSelectedInvoice(null)}
+            >
+              Close
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };

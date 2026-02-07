@@ -55,6 +55,10 @@ const invoiceSchema = new mongoose.Schema(
             vendor_risk: { type: Number, default: 0 },
             compliance_risk: { type: Number, default: 0 }
         },
+        riskReasons: {
+            type: [String],
+            default: []
+        },
         anomalyType: {
             type: String,
             default: "None"

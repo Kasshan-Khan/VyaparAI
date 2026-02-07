@@ -4,71 +4,96 @@ def calculate_risk_score(
     compliance_data: dict
 ):
     """
-    Calculate overall risk score (0–100)
+    Calculate overall fraud risk score (0–100)
     """
 
-    # ============================
-    # 1️⃣ INVOICE-LEVEL RISK
-    # ============================
+    risk_reasons = []
+
+    # 1️ INVOICE-LEVEL RISK
     invoice_risk = 0
 
-    if not invoice_data.get("invoice_number"):
+    if invoice_data.get("invoice_number") is None:
         invoice_risk += 15
+        risk_reasons.append("Missing invoice number")
 
-    if not invoice_data.get("date"):
+    if invoice_data.get("date") is None:
         invoice_risk += 10
+        risk_reasons.append("Missing invoice date")
 
-    if not invoice_data.get("total_amount"):
+    if invoice_data.get("total_amount") is None:
         invoice_risk += 15
+        risk_reasons.append("Missing total amount")
 
-    if invoice_data.get("is_duplicate"):
-        invoice_risk += 30
+    if invoice_data.get("is_duplicate", False):
+        if invoice_data.get("duplicate_type") == "strict":
+            # Strict duplicate = 100 risk immediately
+            return {
+                "risk_score": 100,
+                "risk_level": "High",
+                "risk_reasons": ["Duplicate Invoice ID Detected (Critical)"],
+                "breakdown": {
+                    "invoice_risk": 100,
+                    "vendor_risk": 0,
+                    "compliance_risk": 0
+                }
+            }
+        else:
+            # Potential duplicate
+            invoice_risk += 30
+            risk_reasons.append("Potential duplicate invoice detected")
 
-    if invoice_data.get("amount_anomaly"):
+    if invoice_data.get("amount_anomaly", False):
         invoice_risk += 20
+        risk_reasons.append("Invoice amount anomaly")
 
-    # Cap at 50
     invoice_risk = min(invoice_risk, 50)
 
-    # ============================
-    # 2️⃣ VENDOR-LEVEL RISK
-    # ============================
+    # 2 VENDOR-LEVEL RISK
     vendor_risk = 0
 
-    if vendor_data.get("past_dispute"):
+    if vendor_data.get("past_dispute", False):
         vendor_risk += 15
+        risk_reasons.append("Vendor has past disputes")
+    
+    if vendor_data.get("past_dispute") is None:
+        vendor_risk += 15
+        risk_reasons.append("Vendor has past disputes")
 
-    if vendor_data.get("invoice_frequency_spike"):
+    if vendor_data.get("invoice_frequency_spike", False):
         vendor_risk += 20
+        risk_reasons.append("Unusual invoice frequency spike")
+    
+    if vendor_data.get("invoice_frequency_spike") is None:
+        vendor_risk += 20
+        risk_reasons.append("Unusual invoice frequency spike")
 
-    # Cap at 30
     vendor_risk = min(vendor_risk, 30)
 
-    # ============================
-    # 3️⃣ COMPLIANCE & TAX RISK
-    # ============================
+    # 3️ COMPLIANCE & TAX RISK
     compliance_risk = 0
 
-    if compliance_data.get("gst_mismatch"):
+    if compliance_data.get("gst_mismatch", False):
         compliance_risk += 15
+        risk_reasons.append("GST mismatch detected")
 
-    if compliance_data.get("missing_tax"):
+    if compliance_data.get("gst_mismatch") is None:
         compliance_risk += 15
+        risk_reasons.append("GST mismatch detected")
 
-    # Cap at 20
+    if compliance_data.get("missing_tax", False):   
+        compliance_risk += 15
+        risk_reasons.append("Missing tax information")
+
+    if compliance_data.get("missing_tax") is None:
+        compliance_risk += 15
+        risk_reasons.append("Missing tax information")  
+
     compliance_risk = min(compliance_risk, 20)
 
-    # ============================
-    # FINAL RISK SCORE
-    # ============================
+    # FINAL SCORE
     risk_score = invoice_risk + vendor_risk + compliance_risk
-
-    # Clamp safety
     risk_score = max(0, min(risk_score, 100))
 
-    # ============================
-    # RISK LEVEL
-    # ============================
     if risk_score <= 30:
         risk_level = "Low"
     elif risk_score <= 60:
@@ -79,6 +104,7 @@ def calculate_risk_score(
     return {
         "risk_score": risk_score,
         "risk_level": risk_level,
+        "risk_reasons": risk_reasons,
         "breakdown": {
             "invoice_risk": invoice_risk,
             "vendor_risk": vendor_risk,

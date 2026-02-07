@@ -58,3 +58,33 @@ def generate_vendor_report(vendor_name):
         }
     except Exception as e:
         return {"error": f"Database error: {str(e)}"}
+
+def check_invoice_duplicate(invoice_number, vendor_name, amount, date):
+    """
+    Check for duplicates in the database.
+    Returns:
+    - "strict": Exact invoice_number match
+    - "potential": Same vendor, amount, and date but different invoice_number
+    - None: No duplicate found
+    """
+    try:
+        if invoice_number:
+            strict_match = invoices.find_one({"invoice_number": invoice_number})
+            if strict_match:
+                return "strict"
+        
+        # Check for potential duplicates (same vendor, amount, date)
+        if vendor_name and amount and date:
+            potential_match = invoices.find_one({
+                "vendor_name": vendor_name,
+                "total_amount": amount,
+                "date": date,
+                "invoice_number": {"$ne": invoice_number} # Exclude self if updating
+            })
+            if potential_match:
+                return "potential"
+                
+        return None
+    except Exception as e:
+        print(f"Error checking duplicates: {e}")
+        return None

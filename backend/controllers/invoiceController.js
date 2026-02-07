@@ -57,7 +57,8 @@ const uploadInvoice = async (req, res) => {
             // Risk Data
             riskScore: extractedData.risk_score || 0,
             riskLevel: extractedData.risk_level || "Low",
-            riskBreakdown: extractedData.breakdown || { invoice_risk: 0, vendor_risk: 0, compliance_risk: 0 }
+            riskBreakdown: extractedData.breakdown || { invoice_risk: 0, vendor_risk: 0, compliance_risk: 0 },
+            riskReasons: extractedData.risk_reasons || []
         };
 
         // Add customer name if available

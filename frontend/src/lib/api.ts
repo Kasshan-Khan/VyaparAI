@@ -45,9 +45,10 @@ export const api = {
         return data.businessName;
     },
 
-    uploadInvoice: async (file: File) => {
+    uploadInvoice: async (file: File, type: "Sales" | "Purchase") => {
         const formData = new FormData();
         formData.append("invoice", file);
+        formData.append("type", type);
 
         // Note: API_URL currently points to /api/auth, but invoices are at /api/invoices
         const baseUrl = API_URL.replace("/auth", "/invoices");

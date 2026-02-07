@@ -1,4 +1,7 @@
 const Invoice = require("../models/invoice");
+const axios = require('axios');
+const FormData = require('form-data');
+const fs = require('fs');
 
 const uploadInvoice = async (req, res) => {
     console.log("--- uploadInvoice Controller Start ---"); // DEBUG
@@ -9,21 +12,57 @@ const uploadInvoice = async (req, res) => {
         }
 
         console.log("File received:", req.file); // DEBUG
-        console.log("Body received:", req.body); // DEBUG
-
         const { type } = req.body;
+
+        // 1. Call Python OCR Service
+        let extractedData = {};
+        try {
+            const formData = new FormData();
+            formData.append('file', fs.createReadStream(req.file.path));
+
+            console.log("Calling Python OCR Service...");
+            const pythonResponse = await axios.post('http://localhost:8000/upload-invoice', formData, {
+                headers: {
+                    ...formData.getHeaders()
+                }
+            });
+            console.log("Python OCR Response Status:", pythonResponse.status);
+
+            if (pythonResponse.data && (pythonResponse.data.status === 'success' || pythonResponse.data.extracted_data_json)) {
+                extractedData = pythonResponse.data.extracted_data_json || {};
+                console.log("Extracted Data:", extractedData);
+            }
+        } catch (pyErr) {
+            console.error("Python Service Error:", pyErr.message);
+            if (pyErr.response) {
+                console.error("Python Service Response:", pyErr.response.data);
+            }
+            // Proceed without extracted data (fallback to basic upload)
+        }
 
         // Hardcoded ID for now - verify this is valid 24 char hex
         const debugUserId = "65c2b3d4e4b0a1b2c3d4e5f6";
-        console.log("Using UserID:", debugUserId); // DEBUG
 
         const invoiceData = {
             userId: debugUserId,
             fileUrl: req.file.path,
             type: type || "Sales",
-            status: "Processing"
+            status: "Processing",
+            // Map extracted data
+            vendor: extractedData.vendor_name || "Pending OCR",
+            amount: extractedData.total_amount ? parseFloat(extractedData.total_amount) : 0,
+            invoiceDate: extractedData.date ? new Date(extractedData.date) : null,
+            invoice_id: extractedData.invoice_number || null,
+            customer: extractedData.customer_name || "Pending OCR", // Added customer mapping
         };
-        console.log("Attempting to create Invoice with data:", invoiceData); // DEBUG
+
+        // Add customer name if available
+        if (extractedData.customer_name) {
+            // You might want to store this in description or a new field
+            console.log("Customer extracted:", extractedData.customer_name);
+        }
+
+        console.log("Creating Invoice with data:", invoiceData); // DEBUG
 
         const newInvoice = await Invoice.create(invoiceData);
 
@@ -31,12 +70,11 @@ const uploadInvoice = async (req, res) => {
 
         res.json({
             msg: "File uploaded and processing started",
-            invoice: newInvoice
+            invoice: newInvoice,
+            extracted: extractedData
         });
     } catch (err) {
         console.error("--- Upload Error Caught ---"); // DEBUG
-        console.error("Error Name:", err.name); // DEBUG
-        console.error("Error Message:", err.message); // DEBUG
         console.error("Full Error:", err); // DEBUG
 
         if (err.name === 'ValidationError') {

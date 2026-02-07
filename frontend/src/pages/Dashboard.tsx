@@ -153,15 +153,15 @@ const Dashboard = () => {
     return data;
   }, [invoices, search, typeFilter, sortField, sortDir]);
 
-  const totalSales = mockInvoices
+  const totalSales = invoices
     .filter((i) => i.type === "Sales")
-    .reduce((sum, i) => sum + i.amount, 0);
-  const totalPurchases = mockInvoices
+    .reduce((sum, i) => sum + (i.amount || 0), 0);
+  const totalPurchases = invoices
     .filter((i) => i.type === "Purchase")
-    .reduce((sum, i) => sum + i.amount, 0);
-  const flaggedCount = mockInvoices.filter((i) => i.riskScore >= 70).length;
-  const pendingCount = mockInvoices.filter(
-    (i) => i.status === "Pending" || i.status === "Under Review"
+    .reduce((sum, i) => sum + (i.amount || 0), 0);
+  const flaggedCount = invoices.filter((i) => (i.riskScore || 0) >= 70).length;
+  const pendingCount = invoices.filter(
+    (i) => i.status === "Pending" || i.status === "Under Review" || i.status === "Processing"
   ).length;
 
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -191,7 +191,7 @@ const Dashboard = () => {
     });
 
     try {
-      await api.uploadInvoice(file);
+      await api.uploadInvoice(file, uploadType);
       toast({
         title: "Upload Successful",
         description: `${file.name} has been uploaded securely.`,
@@ -437,9 +437,9 @@ const Dashboard = () => {
                 <Table>
                   <TableHeader>
                     <TableRow className="bg-muted/30 hover:bg-muted/30">
-                      {["Invoice ID", "Vendor", "Type", "Amount", "Date", "Status", "Anomaly Type", "Risk Score", "Actions"].map((head, i) => (
+                      {["Invoice ID", "Vendor", "Customer", "Type", "Amount", "Date", "Status", "Anomaly Type", "Risk Score", "Actions"].map((head, i) => (
                         <TableHead key={i}>
-                          {i < 5 || i === 7 ? (
+                          {i < 6 || i === 8 ? (
                             <button
                               className="flex items-center gap-1 font-semibold text-foreground/80 hover:text-foreground transition-colors"
                               onClick={() => [0, 1, 3, 4, 7].includes(i) && toggleSort(
@@ -458,23 +458,30 @@ const Dashboard = () => {
                   <TableBody>
                     {filteredInvoices.map((inv) => (
                       <TableRow
-                        key={inv.id}
+                        key={inv._id || inv.id}
                         className={`transition-colors hover:bg-muted/30 ${inv.riskScore >= 70 ? "bg-destructive/5 hover:bg-destructive/10" : ""}`}
                       >
-                        <TableCell className="font-mono text-sm font-medium">{inv.id}</TableCell>
+                        <TableCell className="font-mono text-sm font-medium">
+                          {inv.invoice_id || inv.id || String(inv._id).substring(0, 8).toUpperCase()}
+                        </TableCell>
                         <TableCell className="font-medium">{inv.vendor}</TableCell>
+                        <TableCell className="font-medium text-muted-foreground">{inv.customer || "-"}</TableCell>
                         <TableCell>
                           <Badge variant="secondary" className="text-xs bg-muted/50">
                             {inv.type}
                           </Badge>
                         </TableCell>
                         <TableCell className="font-bold text-foreground/90">
-                          ₹{inv.amount.toLocaleString("en-IN")}
+                          ₹{inv.amount?.toLocaleString("en-IN") || 0}
                         </TableCell>
-                        <TableCell className="text-muted-foreground">{inv.date}</TableCell>
+                        <TableCell className="text-muted-foreground">
+                          {inv.createdAt
+                            ? new Date(inv.createdAt).toLocaleDateString()
+                            : inv.date}
+                        </TableCell>
                         <TableCell>{getStatusBadge(inv.status)}</TableCell>
                         <TableCell className="text-xs font-medium text-muted-foreground">{inv.anomalyType}</TableCell>
-                        <TableCell>{getRiskBadge(inv.riskScore)}</TableCell>
+                        <TableCell>{getRiskBadge(inv.riskScore || 0)}</TableCell>
                         <TableCell>
                           <div className="flex items-center gap-1">
                             <Button

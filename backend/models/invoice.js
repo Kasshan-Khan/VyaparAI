@@ -11,7 +11,16 @@ const invoiceSchema = new mongoose.Schema(
             type: String,
             required: true
         },
+        // Extracted Invoice Number
+        invoice_id: {
+            type: String,
+            default: null
+        },
         vendor: {
+            type: String,
+            default: "Pending OCR"
+        },
+        customer: {
             type: String,
             default: "Pending OCR"
         },

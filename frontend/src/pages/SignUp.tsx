@@ -1,24 +1,14 @@
-import { useState, useRef, useCallback } from "react";
-import InteractiveBackground from "@/components/InteractiveBackground";
+import { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
-import HCaptcha from "@hcaptcha/react-hcaptcha";
-import { ShieldCheck, ArrowLeft, Send, Eye, EyeOff, CheckCircle2 } from "lucide-react";
+import { ShieldCheck, ArrowLeft, Eye, EyeOff } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import {
-  InputOTP,
-  InputOTPGroup,
-  InputOTPSlot,
-} from "@/components/ui/input-otp";
 import { toast } from "@/hooks/use-toast";
-import { addSignup } from "@/lib/auth";
-
-const HCAPTCHA_SITE_KEY = "10000000-ffff-ffff-ffff-000000000000";
+import { api } from "@/lib/api";
 
 const SignUp = () => {
   const navigate = useNavigate();
-  const captchaRef = useRef<HCaptcha>(null);
 
   const [form, setForm] = useState({
     ownerName: "",
@@ -33,37 +23,10 @@ const SignUp = () => {
 
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
-  const [captchaToken, setCaptchaToken] = useState<string | null>(null);
-  const [captchaError, setCaptchaError] = useState(false);
-  const [otpSent, setOtpSent] = useState(false);
-  const [otp, setOtp] = useState("");
   const [loading, setLoading] = useState(false);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }));
-  };
-
-  const onCaptchaVerify = useCallback((token: string) => {
-    setCaptchaToken(token);
-    setCaptchaError(false);
-  }, []);
-
-  const onCaptchaExpire = useCallback(() => {
-    setCaptchaToken(null);
-  }, []);
-
-  const onCaptchaError = useCallback(() => {
-    setCaptchaError(true);
-    setCaptchaToken(null);
-  }, []);
-
-  const handleCaptchaBypass = () => {
-    setCaptchaToken("bypass-preview-mode");
-    setCaptchaError(false);
-    toast({
-      title: "Captcha Bypassed",
-      description: "Captcha verification skipped (preview mode). Will work on published site.",
-    });
   };
 
   const isFieldsValid =
@@ -76,17 +39,22 @@ const SignUp = () => {
     form.password.trim() &&
     form.confirmPassword.trim();
 
-  const isFormValid = isFieldsValid && captchaToken;
 
-  const handleSendOtp = () => {
-    if (!isFormValid) {
+
+  // ... existing imports
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+
+    if (!isFieldsValid) {
       toast({
         title: "Incomplete form",
-        description: "Please fill all fields and complete the captcha.",
+        description: "Please fill all fields.",
         variant: "destructive",
       });
       return;
     }
+
     if (form.password !== form.confirmPassword) {
       toast({
         title: "Password mismatch",
@@ -95,34 +63,11 @@ const SignUp = () => {
       });
       return;
     }
-    if (form.password.length < 8) {
-      toast({
-        title: "Weak password",
-        description: "Password must be at least 8 characters.",
-        variant: "destructive",
-      });
-      return;
-    }
-    setOtpSent(true);
-    toast({
-      title: "OTP Sent",
-      description: `A verification code has been sent to ${form.phone}.`,
-    });
-  };
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!otp || otp.length < 6) {
-      toast({
-        title: "Invalid OTP",
-        description: "Please enter the 6-digit verification code.",
-        variant: "destructive",
-      });
-      return;
-    }
     setLoading(true);
-    setTimeout(() => {
-      addSignup({
+
+    try {
+      await api.signup({
         ownerName: form.ownerName,
         businessName: form.businessName,
         email: form.email,
@@ -131,22 +76,29 @@ const SignUp = () => {
         location: form.location,
         password: form.password,
       });
+
       setLoading(false);
       toast({
         title: "Account Created!",
         description: "Welcome to VyaparAI. Redirecting to login…",
       });
       setTimeout(() => navigate("/login"), 1500);
-    }, 1500);
+
+    } catch (error: any) {
+      setLoading(false);
+      toast({
+        title: "Signup Failed",
+        description: error.message,
+        variant: "destructive",
+      });
+    }
   };
 
   return (
     <div className="flex min-h-screen flex-col">
-      <InteractiveBackground />
-      {/* Overlay to ensure text readability over particles */}
-      <div className="fixed inset-0 -z-10 bg-gradient-to-br from-background/90 via-background/80 to-background/50 pointer-events-none" />
+      <div className="fixed inset-0 -z-10 bg-gradient-to-br from-secondary/30 via-background to-accent/20" />
 
-      <header className="border-b border-border/40 bg-background/60 backdrop-blur-lg">
+      <header className="border-b border-border/40 bg-background/80 backdrop-blur-lg">
         <div className="mx-auto flex h-16 max-w-7xl items-center px-4 sm:px-6 lg:px-8">
           <Link to="/" className="flex items-center gap-2">
             <ShieldCheck className="h-7 w-7 text-primary" />
@@ -240,67 +192,9 @@ const SignUp = () => {
                 </div>
               </div>
 
-              {/* hCaptcha with fallback */}
-              <div className="flex flex-col items-center gap-3 pt-2">
-                {captchaToken && !captchaError ? (
-                  <div className="flex items-center gap-2 rounded-lg border border-success/30 bg-success/5 px-4 py-3 text-sm text-success">
-                    <CheckCircle2 className="h-5 w-5" />
-                    Captcha verified
-                  </div>
-                ) : (
-                  <>
-                    <HCaptcha
-                      sitekey={HCAPTCHA_SITE_KEY}
-                      onVerify={onCaptchaVerify}
-                      onExpire={onCaptchaExpire}
-                      onError={onCaptchaError}
-                      ref={captchaRef}
-                    />
-                    {captchaError && (
-                      <div className="text-center">
-                        <p className="text-xs text-muted-foreground mb-2">
-                          Captcha couldn't load (common in preview/iframe environments)
-                        </p>
-                        <Button type="button" variant="outline" size="sm" onClick={handleCaptchaBypass} className="gap-1.5">
-                          <CheckCircle2 className="h-3.5 w-3.5" />
-                          Bypass for Preview
-                        </Button>
-                      </div>
-                    )}
-                  </>
-                )}
-              </div>
-
-              {!otpSent ? (
-                <Button type="button" className="w-full gap-2" size="lg" onClick={handleSendOtp} disabled={!isFormValid}>
-                  <Send className="h-4 w-4" />
-                  Send OTP
-                </Button>
-              ) : (
-                <div className="space-y-4">
-                  <div className="space-y-2">
-                    <Label>Enter OTP</Label>
-                    <p className="text-xs text-muted-foreground">
-                      A 6-digit code was sent to {form.phone} — enter any 6 digits for demo
-                    </p>
-                    <div className="flex justify-center">
-                      <InputOTP maxLength={6} value={otp} onChange={(value) => setOtp(value)}>
-                        <InputOTPGroup>
-                          <InputOTPSlot index={0} />
-                          <InputOTPSlot index={1} />
-                          <InputOTPSlot index={2} />
-                          <InputOTPSlot index={3} />
-                          <InputOTPSlot index={4} />
-                          <InputOTPSlot index={5} />
-                        </InputOTPGroup>
-                      </InputOTP>
-                    </div>
-                  </div>
-                  <Button type="submit" className="w-full" size="lg" disabled={loading}>
-                    {loading ? "Creating Account…" : "Verify & Sign Up"}
-                  </Button>
-                </div>
-              )}
+              <Button type="submit" className="w-full" size="lg" disabled={loading}>
+                {loading ? "Creating Account…" : "Sign Up"}
+              </Button>
             </form>
 
             <p className="mt-6 text-center text-sm text-muted-foreground">

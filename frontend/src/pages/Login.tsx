@@ -12,7 +12,7 @@ import {
 } from "@/components/ui/input-otp";
 import { toast } from "@/hooks/use-toast";
 import { lookupBusiness, useAuth } from "@/lib/auth";
-import DynamicBackground from "@/components/DynamicBackground";
+import InteractiveBackground from "@/components/InteractiveBackground";
 
 const HCAPTCHA_SITE_KEY = "10000000-ffff-ffff-ffff-000000000000";
 
@@ -114,7 +114,7 @@ const Login = () => {
 
   return (
     <div className="flex min-h-screen flex-col">
-      <DynamicBackground />
+      <InteractiveBackground />
 
       <header className="border-b border-border/40 bg-background/80 backdrop-blur-lg">
         <div className="mx-auto flex h-16 max-w-7xl items-center px-4 sm:px-6 lg:px-8">

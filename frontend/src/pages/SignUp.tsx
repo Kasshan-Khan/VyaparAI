@@ -1,4 +1,5 @@
 import { useState, useRef, useCallback } from "react";
+import InteractiveBackground from "@/components/InteractiveBackground";
 import { useNavigate, Link } from "react-router-dom";
 import HCaptcha from "@hcaptcha/react-hcaptcha";
 import { ShieldCheck, ArrowLeft, Send, Eye, EyeOff, CheckCircle2 } from "lucide-react";
@@ -141,9 +142,11 @@ const SignUp = () => {
 
   return (
     <div className="flex min-h-screen flex-col">
-      <div className="fixed inset-0 -z-10 bg-gradient-to-br from-secondary/30 via-background to-accent/20" />
+      <InteractiveBackground />
+      {/* Overlay to ensure text readability over particles */}
+      <div className="fixed inset-0 -z-10 bg-gradient-to-br from-background/90 via-background/80 to-background/50 pointer-events-none" />
 
-      <header className="border-b border-border/40 bg-background/80 backdrop-blur-lg">
+      <header className="border-b border-border/40 bg-background/60 backdrop-blur-lg">
         <div className="mx-auto flex h-16 max-w-7xl items-center px-4 sm:px-6 lg:px-8">
           <Link to="/" className="flex items-center gap-2">
             <ShieldCheck className="h-7 w-7 text-primary" />

@@ -13,6 +13,7 @@ import {
 import { toast } from "@/hooks/use-toast";
 import { useAuth } from "@/lib/auth";
 import { api } from "@/lib/api";
+import logo from "@/assets/logo.png";
 
 const HCAPTCHA_SITE_KEY = "10000000-ffff-ffff-ffff-000000000000";
 
@@ -135,13 +136,12 @@ const Login = () => {
       <header className="border-b border-border/40 bg-background/80 backdrop-blur-lg">
         <div className="mx-auto flex h-16 max-w-7xl items-center px-4 sm:px-6 lg:px-8">
           <Link to="/" className="flex items-center gap-2">
-            <ShieldCheck className="h-7 w-7 text-primary" />
-            <span className="text-xl font-bold text-foreground">VyaparAI</span>
+            <img src={logo} alt="VyaparAI" className="h-8 w-auto object-contain" />
           </Link>
         </div>
       </header>
 
-      <main className="flex flex-1 items-center justify-center px-4 py-12">
+      <main className="flex flex-1 items-center justify-center px-4 py-12 relative z-10">
         <div className="w-full max-w-md">
           <Link
             to="/"

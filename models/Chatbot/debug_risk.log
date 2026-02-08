@@ -1,0 +1,56 @@
+
+--- Invoice Debug 2026-02-08 08:01:57.069154 ---
+Raw Date: 2023-11-07
+Parsed Date Object: 2023-11-07 00:00:00
+Items Found: 2
+Risk Score: 100
+Risk Reasons: ['Old Invoice (>1 year): 2023-11-07', 'Suspicious Round Amount: 18000.0', 'Amount Mismatch: Line items total 22000.0 != Grand Total 18000.0', 'Duplicate Invoice: 1973']
+Full JSON: {"invoice_number": "1973", "customer_name": "Kassham Kham Kshamlimited", "vendor_name": null, "date": "2023-11-07", "total_amount": 18000, "tax_amount": null, "subtotal_amount": 18000, "currency": null, "items": [{"description": "Item 1", "quantity": 5, "unitPrice": 2000, "amount": 10000}, {"description": "Item 2", "quantity": 6, "unitPrice": 2000, "amount": 12000}], "is_duplicate": true, "riskScore": 100, "riskReasons": ["Old Invoice (>1 year): 2023-11-07", "Suspicious Round Amount: 18000.0", "Amount Mismatch: Line items total 22000.0 != Grand Total 18000.0", "Duplicate Invoice: 1973"]}
+
+--- Invoice Debug 2026-02-08 08:04:04.701898 ---
+Raw Date: 2028-11-07
+Parsed Date Object: 2028-11-07 00:00:00
+Items Found: 2
+Risk Score: 100
+Risk Reasons: ['Future Date: 2028-11-07', 'Suspicious Round Amount: 18000.0', 'Amount Mismatch: Line items total 22000.0 != Grand Total 18000.0']
+Full JSON: {"invoice_number": "1973", "customer_name": "Kassham Kham Kshamlimited", "vendor_name": null, "date": "2028-11-07", "total_amount": 18000.0, "tax_amount": null, "subtotal_amount": 22000.0, "currency": null, "items": [{"description": "item 1", "quantity": 5, "unitPrice": 2000.0, "amount": 10000.0}, {"description": "item 2", "quantity": 6, "unitPrice": 2000.0, "amount": 12000.0}], "is_duplicate": false, "riskScore": 100, "riskReasons": ["Future Date: 2028-11-07", "Suspicious Round Amount: 18000.0", "Amount Mismatch: Line items total 22000.0 != Grand Total 18000.0"]}
+
+--- Invoice Debug 2026-02-08 08:09:26.440118 ---
+Raw Date: 2023-11-07
+Parsed Date Object: 2023-11-07 00:00:00
+Items Found: 2
+Risk Score: 100
+Risk Reasons: ['Old Invoice (>1 year): 2023-11-07', 'Suspicious Round Amount: 18000.0', 'Amount Mismatch: Line items total 22000.0 != Grand Total 18000.0', 'Duplicate Invoice: 1973']
+Full JSON: {"invoice_number": "1973", "customer_name": "Kassham Kham Ksham limited", "vendor_name": null, "date": "2023-11-07", "total_amount": 18000.0, "tax_amount": null, "subtotal_amount": 22000.0, "currency": null, "items": [{"description": "Item 1", "quantity": 5.0, "unitPrice": 2000.0, "amount": 10000.0}, {"description": "Item 2", "quantity": 6.0, "unitPrice": 2000.0, "amount": 12000.0}], "is_duplicate": true, "riskScore": 100, "riskReasons": ["Old Invoice (>1 year): 2023-11-07", "Suspicious Round Amount: 18000.0", "Amount Mismatch: Line items total 22000.0 != Grand Total 18000.0", "Duplicate Invoice: 1973"]}
+
+--- Invoice Debug 2026-02-08 08:09:51.836179 ---
+Raw Date: 2022-01-05
+Parsed Date Object: 2022-01-05 00:00:00
+Items Found: 2
+Risk Score: 20
+Risk Reasons: ['Old Invoice (>1 year): 2022-01-05', 'Suspicious Round Amount: 95000.0']
+Full JSON: {"invoice_number": "2034", "customer_name": "Pratyush Srivastava", "vendor_name": null, "date": "2022-01-05", "total_amount": 95000, "tax_amount": null, "subtotal_amount": 95000, "currency": null, "items": [{"description": "Apple laptop", "quantity": 1, "unitPrice": 20000, "amount": 20000}, {"description": "HP laptop", "quantity": 5, "unitPrice": 75000, "amount": 75000}], "is_duplicate": false, "riskScore": 20, "riskReasons": ["Old Invoice (>1 year): 2022-01-05", "Suspicious Round Amount: 95000.0"]}
+
+--- Invoice Debug 2026-02-08 08:10:45.186771 ---
+Raw Date: None
+Parsed Date Object: None
+Items Found: 7
+Risk Score: 10
+Risk Reasons: ['Missing Invoice Date']
+Full JSON: {"invoice_number": "008272", "customer_name": "CASH SALE", "vendor_name": "PALM\u0130YE CAFE RESTAURANT", "date": null, "total_amount": 2430.0, "tax_amount": null, "subtotal_amount": 2430.0, "currency": "TRY", "items": [{"description": "Bold Mary", "quantity": 1, "unitPrice": 630.0, "amount": 630.0}, {"description": "Dira", "quantity": 1, "unitPrice": 280.0, "amount": 280.0}, {"description": "humus", "quantity": 1, "unitPrice": 220.0, "amount": 220.0}, {"description": "s bora\u011f\u0131", "quantity": 1, "unitPrice": 300.0, "amount": 300.0}, {"description": "k\u00f6fte", "quantity": 1, "unitPrice": 650.0, "amount": 650.0}, {"description": "B su", "quantity": 1, "unitPrice": 130.0, "amount": 130.0}, {"description": "Tat oblo", "quantity": 1, "unitPrice": 220.0, "amount": 220.0}], "is_duplicate": false, "riskScore": 10, "riskReasons": ["Missing Invoice Date"]}
+
+--- Invoice Debug 2026-02-08 08:11:09.115829 ---
+Raw Date: 1983-06-07
+Parsed Date Object: 1983-06-07 00:00:00
+Items Found: 2
+Risk Score: 100
+Risk Reasons: ['Old Invoice (>1 year): 1983-06-07', 'Unusually Low Amount: 5.95', 'Duplicate Invoice: 118033']
+Full JSON: {"invoice_number": "118033", "customer_name": "CASH SALE", "vendor_name": null, "date": "1983-06-07", "total_amount": 5.95, "tax_amount": 0.78, "subtotal_amount": 5.17, "currency": "GBP", "items": [{"description": "Sand + Gravel", "quantity": 3, "unitPrice": 0.73, "amount": 2.19}, {"description": "Bag Cement", "quantity": 1, "unitPrice": 2.98, "amount": 2.98}], "is_duplicate": true, "riskScore": 100, "riskReasons": ["Old Invoice (>1 year): 1983-06-07", "Unusually Low Amount: 5.95", "Duplicate Invoice: 118033"]}
+
+--- Invoice Debug 2026-02-08 08:14:10.684957 ---
+Raw Date: None
+Parsed Date Object: None
+Items Found: 7
+Risk Score: 100
+Risk Reasons: ['Missing Invoice Date', 'Duplicate Invoice: 008272']
+Full JSON: {"invoice_number": "008272", "customer_name": "CASH SALE", "vendor_name": "PALM\u0130YE CAFE RESTAURANT", "date": null, "total_amount": 2430.0, "tax_amount": null, "subtotal_amount": null, "currency": "TRY", "items": [{"description": "Bold Me\u015frubat", "quantity": 1, "unitPrice": 630.0, "amount": 630.0}, {"description": "Bira", "quantity": 1, "unitPrice": 280.0, "amount": 280.0}, {"description": "Humus", "quantity": 1, "unitPrice": 220.0, "amount": 220.0}, {"description": "Su B\u00f6re\u011fi", "quantity": 1, "unitPrice": 302.0, "amount": 302.0}, {"description": "K\u00f6fte", "quantity": 1, "unitPrice": 650.0, "amount": 650.0}, {"description": "Su", "quantity": 1, "unitPrice": 130.0, "amount": 130.0}, {"description": "Tatl\u0131", "quantity": 1, "unitPrice": 220.0, "amount": 220.0}], "is_duplicate": true, "riskScore": 100, "riskReasons": ["Missing Invoice Date", "Duplicate Invoice: 008272"]}

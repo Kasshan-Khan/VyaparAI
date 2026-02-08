@@ -71,7 +71,7 @@ const PricingSection = () => {
   };
 
   return (
-    <section id="pricing" className="relative py-24 sm:py-32 bg-background transition-colors duration-300">
+    <section id="pricing" className="relative py-24 sm:py-32 bg-transparent transition-colors duration-300">
       <div className="mx-auto w-full max-w-[1400px] px-4 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-2xl text-center">
           <span className="inline-block rounded-full bg-primary/10 px-4 py-1.5 text-xs font-semibold uppercase tracking-wider text-primary mb-4">
@@ -113,8 +113,8 @@ const PricingSection = () => {
               viewport={{ once: true }}
               transition={{ duration: 0.5, delay: index * 0.1 }}
               className={`relative flex flex-col rounded-2xl border p-8 transition-all duration-300 hover:-translate-y-2 ${plan.highlighted
-                  ? "border-primary bg-gradient-to-b from-primary/5 via-card to-card shadow-xl shadow-primary/10 ring-1 ring-primary/20"
-                  : "border-border/60 bg-card shadow-sm hover:border-primary/30 hover:shadow-lg"
+                ? "border-primary bg-gradient-to-b from-primary/5 via-card to-card shadow-xl shadow-primary/10 ring-1 ring-primary/20"
+                : "border-border/60 bg-card shadow-sm hover:border-primary/30 hover:shadow-lg"
                 } ${selectedPlan === plan.name ? 'ring-2 ring-primary scale-[1.02]' : ''}`}
             >
               {plan.highlighted && (

@@ -34,8 +34,13 @@ def get_invoice_status(invoice_id):
 
 def save_invoice(data):
     try:
-        # Ensure we have an ID to update/insert
+        # Map invoice_number to invoice_id for MongoDB storage
         invoice_id = data.get("invoice_number") or str(uuid.uuid4())
+        
+        # Add invoice_id to the data dictionary
+        data["invoice_id"] = invoice_id
+        
+        # Save to MongoDB
         invoices.update_one(
             {"invoice_id": invoice_id},
             {"$set": data},

@@ -96,7 +96,7 @@ const SpotlightCard = ({ children, className = "" }: { children: React.ReactNode
 
 const FeaturesSection = () => {
   return (
-    <section id="features" className="relative py-24 sm:py-32 bg-background">
+    <section id="features" className="relative py-24 sm:py-32 bg-slate-50/50 dark:bg-slate-900/20">
       <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-2xl text-center">
           <span className="inline-block rounded-md bg-accent/10 px-4 py-1.5 text-xs font-bold uppercase tracking-wider text-accent">

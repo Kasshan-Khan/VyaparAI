@@ -36,6 +36,12 @@ const invoiceSchema = new mongoose.Schema(
         invoiceDate: {
             type: Date
         },
+        items: [{
+            description: String,
+            quantity: Number,
+            unitPrice: Number,
+            amount: Number
+        }],
         status: {
             type: String,
             enum: ["Verified", "Flagged", "Pending", "Under Review", "Processing"],

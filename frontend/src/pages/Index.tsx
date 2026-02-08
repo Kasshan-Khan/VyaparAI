@@ -9,7 +9,7 @@ import ChatWidget from "@/components/ChatWidget";
 
 const Index = () => {
   return (
-    <div className="min-h-screen">
+    <div className="min-h-screen bg-transparent relative">
       <Navbar />
       <HeroSection />
       <TrustSignals />

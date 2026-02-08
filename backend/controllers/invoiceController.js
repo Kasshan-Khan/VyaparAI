@@ -4,88 +4,97 @@ const FormData = require('form-data');
 const fs = require('fs');
 
 const uploadInvoice = async (req, res) => {
-    console.log("--- uploadInvoice Controller Start ---"); // DEBUG
+    console.log("--- uploadInvoice Controller Start ---");
     try {
         if (!req.file) {
-            console.error("No file in request"); // DEBUG
             return res.status(400).json({ msg: "No file uploaded" });
         }
 
-        console.log("File received:", req.file); // DEBUG
+        console.log("File received:", req.file.path);
         const { type } = req.body;
 
-        // 1. Call Python OCR Service
+        // 1. Call Python NLP Engine (Gemini Integrated)
         let extractedData = {};
         try {
             const formData = new FormData();
             formData.append('file', fs.createReadStream(req.file.path));
 
-            console.log("Calling Python OCR Service...");
-            const pythonResponse = await axios.post('http://localhost:8000/upload-invoice', formData, {
+            console.log("Calling Python NLP Engine at http://127.0.0.1:8000/upload-invoice ...");
+            // Python service handles Gemini extraction
+            const pythonResponse = await axios.post('http://127.0.0.1:8000/upload-invoice', formData, {
                 headers: {
                     ...formData.getHeaders()
                 }
             });
-            console.log("Python OCR Response Status:", pythonResponse.status);
+            console.log("Python Response Status:", pythonResponse.status);
 
             if (pythonResponse.data && (pythonResponse.data.status === 'success' || pythonResponse.data.extracted_data_json)) {
                 extractedData = pythonResponse.data.extracted_data_json || {};
                 console.log("Extracted Data:", extractedData);
+            } else {
+                console.error("Python processed but returned invalid data structure", pythonResponse.data);
+                throw new Error("Python OCR failed to return extracted data");
             }
         } catch (pyErr) {
-            console.error("Python Service Error:", pyErr.message);
-            if (pyErr.response) {
-                console.error("Python Service Response:", pyErr.response.data);
+            console.error("Python Service Connection Error:", pyErr.message);
+            console.error("Python Service URL:", 'http://127.0.0.1:8000/upload-invoice');
+            console.error("Troubleshooting: Is Python service running? Check with: netstat -ano | findstr :8000");
+
+            if (pyErr.code === 'ECONNREFUSED') {
+                return res.status(503).json({
+                    msg: "OCR Service Unavailable - Python service not running",
+                    error: "Please start the Python service from models/Chatbot directory",
+                    hint: "Run: uvicorn app:app --host 127.0.0.1 --port 8000",
+                    details: pyErr.message
+                });
             }
-            // Proceed without extracted data (fallback to basic upload)
+            if (pyErr.response) {
+                console.error("Python Service Response Status:", pyErr.response.status);
+                console.error("Python Service Response Data:", JSON.stringify(pyErr.response.data));
+                return res.status(502).json({
+                    msg: "OCR Processing Failed",
+                    error: pyErr.response.data,
+                    pythonStatus: pyErr.response.status
+                });
+            }
+            return res.status(500).json({ msg: "Internal Error linking to OCR", error: pyErr.message });
         }
 
-        // Hardcoded ID for now - verify this is valid 24 char hex
+        // Hardcoded ID for now
         const debugUserId = "65c2b3d4e4b0a1b2c3d4e5f6";
 
         const invoiceData = {
             userId: debugUserId,
             fileUrl: req.file.path,
             type: type || "Sales",
-            status: "Processing",
+            status: ((extractedData.riskScore || extractedData.risk_score || 0) >= 70) ? "Flagged" : ((extractedData.riskScore || extractedData.risk_score || 0) < 20) ? "Verified" : "Under Review",
+
             // Map extracted data
-            vendor: extractedData.vendor_name || "Pending OCR",
-            amount: extractedData.total_amount ? parseFloat(extractedData.total_amount) : 0,
-            invoiceDate: extractedData.date ? new Date(extractedData.date) : null,
             invoice_id: extractedData.invoice_number || null,
             customer: extractedData.customer_name || "Pending OCR",
+            vendor: "Pending OCR", // Extracted data deleted per request
+            amount: extractedData.total_amount ? parseFloat(extractedData.total_amount) : 0,
+            invoiceDate: extractedData.date ? new Date(extractedData.date) : new Date(),
+            items: extractedData.items || [], // Save extracted items
+
             // Risk Data
-            riskScore: extractedData.risk_score || 0,
-            riskLevel: extractedData.risk_level || "Low",
-            riskBreakdown: extractedData.breakdown || { invoice_risk: 0, vendor_risk: 0, compliance_risk: 0 },
-            riskReasons: extractedData.risk_reasons || []
+            riskScore: extractedData.riskScore || extractedData.risk_score || 0,
+            riskLevel: ((extractedData.riskScore || extractedData.risk_score || 0) > 70) ? "High" : ((extractedData.riskScore || extractedData.risk_score || 0) > 40) ? "Medium" : "Low",
+            riskReasons: extractedData.riskReasons || extractedData.risk_reasons || []
         };
 
-        // Add customer name if available
-        if (extractedData.customer_name) {
-            // You might want to store this in description or a new field
-            console.log("Customer extracted:", extractedData.customer_name);
-        }
-
-        console.log("Creating Invoice with data:", invoiceData); // DEBUG
-
+        console.log("Saving Invoice:", invoiceData);
         const newInvoice = await Invoice.create(invoiceData);
 
-        console.log("Invoice created successfully:", newInvoice); // DEBUG
-
         res.json({
-            msg: "File uploaded and processing started",
+            msg: "File processed successfully",
             invoice: newInvoice,
             extracted: extractedData
         });
-    } catch (err) {
-        console.error("--- Upload Error Caught ---"); // DEBUG
-        console.error("Full Error:", err); // DEBUG
 
-        if (err.name === 'ValidationError') {
-            return res.status(400).json({ msg: "Validation Error", error: err.message });
-        }
-        res.status(500).json({ msg: "Server error during upload", error: err.message });
+    } catch (err) {
+        console.error("--- Upload Error ---", err);
+        res.status(500).json({ msg: "Server error during processing", error: err.message });
     }
 };
 

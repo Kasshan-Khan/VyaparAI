@@ -7,14 +7,14 @@ const HowItWorksSection = () => {
   const isInView = useInView(ref, { once: true, margin: "-100px" });
 
   return (
-    <section id="how-it-works" className="relative py-10 sm:py-16 overflow-hidden bg-background">
+    <section id="how-it-works" className="relative py-10 sm:py-16 overflow-hidden bg-transparent">
       <div className="relative mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-3xl text-center mb-12">
           <span className="inline-block rounded-full border border-primary/30 bg-primary/10 px-4 py-1.5 text-xs font-semibold uppercase tracking-wider text-primary">
             VyaparAI Methodology
           </span>
           <h2 className="mt-4 text-3xl font-bold tracking-tight text-foreground sm:text-4xl lg:text-5xl">
-            A unique <span className="text-primary">ensemble AI</span> approach
+            Our <span className="text-primary">AI approach</span>
           </h2>
           <p className="mt-6 text-lg text-muted-foreground leading-relaxed">
             VyaparAI combines rules-based tests, statistical modeling, and machine learning algorithms to produce a single, holistic risk score for every transaction.

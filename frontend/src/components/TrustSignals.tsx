@@ -13,7 +13,7 @@ const logos = [
 
 const TrustSignals = () => {
   return (
-    <section className="bg-background py-10 border-b border-border overflow-hidden">
+    <section className="bg-transparent py-10 border-b border-border overflow-hidden">
       <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
         <p className="mb-8 text-center text-xs font-bold uppercase tracking-widest text-muted-foreground">
           Trusted by leading audit firms

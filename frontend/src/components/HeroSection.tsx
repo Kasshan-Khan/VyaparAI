@@ -5,7 +5,6 @@ import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import { useAuth } from "@/lib/auth";
 
-import InteractiveBackground from "@/components/InteractiveBackground";
 import DashboardPreview from "@/components/DashboardPreview";
 
 const Counter = ({ value, duration = 2000 }: { value: string, duration?: number }) => {
@@ -51,12 +50,8 @@ const Counter = ({ value, duration = 2000 }: { value: string, duration?: number 
 const HeroSection = () => {
   const { isLoggedIn } = useAuth();
   return (
-    <section className="relative overflow-hidden pt-16 pb-12 lg:pb-20">
+    <section className="relative overflow-hidden pt-16 pb-12 lg:pb-20 bg-transparent">
       {/* Premium Gradient Background */}
-      <InteractiveBackground />
-
-      {/* Overlay Gradient for readability */}
-      <div className="absolute inset-0 bg-gradient-to-b from-background/50 via-background/80 to-background pointer-events-none" />
 
       <div className="relative mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 z-10 flex flex-col items-center">
         <div className="mx-auto max-w-4xl text-center">

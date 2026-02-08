@@ -28,17 +28,27 @@ const upload = multer({
 
 // Check file type
 function checkFileType(file, cb) {
-    // Allowed ext
+    // Allowed extensions
     const filetypes = /jpeg|jpg|png|gif|pdf|doc|docx|xls|xlsx|csv/;
-    // Check ext
+    // Check extension
     const extname = filetypes.test(path.extname(file.originalname).toLowerCase());
-    // Check mime
-    const mimetype = filetypes.test(file.mimetype);
+
+    // Allowed MIME types - comprehensive list for common invoice formats
+    const allowedMimeTypes = [
+        'image/jpeg', 'image/jpg', 'image/png', 'image/gif',
+        'application/pdf',
+        'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+        'application/vnd.ms-excel', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        'text/csv', 'application/vnd.ms-excel'
+    ];
+    const mimetype = allowedMimeTypes.includes(file.mimetype);
 
     if (mimetype && extname) {
+        console.log(`✓ File validation passed: ${file.originalname} (${file.mimetype})`);
         return cb(null, true);
     } else {
-        cb('Error: Document files only!');
+        console.error(`✗ File validation failed: ${file.originalname} (${file.mimetype})`);
+        cb(new Error(`Invalid file type. Allowed: PDF, Excel, CSV, Images. Received: ${file.mimetype}`));
     }
 }
 

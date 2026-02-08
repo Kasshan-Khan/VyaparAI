@@ -25,35 +25,138 @@ const EnsembledAIHub = () => {
         return () => clearInterval(interval);
     }, [isPaused]);
 
+    // Connecting Lines SVG Path Data
+    // Center is approx (50%, 50%). Relative coordinates based on container size.
+    // We'll use a viewBox of 0 0 100 100 for simplicity and scale.
+    // Node 1 (Rules): Top-Left (~15%, 15%) -> Center (50%, 50%)
+    // Node 2 (Stats): Top-Right (~85%, 15%) -> Center (50%, 50%)
+    // Node 3 (ML): Bottom (~50%, 95%) -> Center (50%, 50%)
+
+    const Particle = ({ delay, duration, x, y }: any) => (
+        <motion.div
+            className="absolute w-1 h-1 rounded-full bg-primary/40 pointer-events-none"
+            initial={{ opacity: 0, x, y, scale: 0 }}
+            animate={{
+                opacity: [0, 0.8, 0],
+                y: [y, y - 40], // Float up
+                x: [x, x + (Math.random() * 20 - 10)], // Drift
+                scale: [0, 1.2, 0]
+            }}
+            transition={{
+                duration: duration,
+                repeat: Infinity,
+                delay: delay,
+                ease: "easeInOut"
+            }}
+        />
+    );
+
     return (
-        <div className="relative w-full py-16 md:py-24 bg-background overflow-hidden flex items-center justify-center min-h-[700px]"
+        <div className="relative w-full max-w-6xl mx-auto rounded-3xl border border-white/10 py-16 md:py-24 bg-background/20 backdrop-blur-sm overflow-hidden flex items-center justify-center min-h-[600px] shadow-2xl"
             onMouseEnter={() => setIsPaused(true)}
             onMouseLeave={() => setIsPaused(false)}
         >
-            {/* Background Grid Pattern - Theme Aware */}
-            <div className="absolute inset-0 pointer-events-none opacity-[0.03] dark:opacity-[0.05]"
-                style={{
-                    backgroundImage: `linear-gradient(currentColor 1px, transparent 1px), linear-gradient(90deg, currentColor 1px, transparent 1px)`,
-                    backgroundSize: '50px 50px',
+
+            {/* Glowing Center Effect - Pulse Animation */}
+            <motion.div
+                className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-gradient-to-tr from-blue-500/10 via-violet-500/10 to-cyan-500/10 rounded-full blur-[80px] pointer-events-none"
+                animate={{
+                    scale: [1, 1.1, 1],
+                    opacity: [0.5, 0.7, 0.5]
+                }}
+                transition={{
+                    duration: 4,
+                    repeat: Infinity,
+                    ease: "easeInOut"
                 }}
             />
 
-            {/* Glowing Center Effect */}
-            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-primary/5 dark:bg-primary/10 rounded-full blur-[80px] pointer-events-none" />
+            {/* Floating Particles */}
+            <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+                {[...Array(12)].map((_, i) => (
+                    <Particle
+                        key={i}
+                        delay={i * 0.5}
+                        duration={3 + Math.random() * 2}
+                        x={(Math.random() - 0.5) * 400}
+                        y={(Math.random() - 0.5) * 400}
+                    />
+                ))}
+            </div>
 
             <div className="relative w-full max-w-5xl px-4 flex items-center justify-center">
 
                 {/* --- MAIN ORBIT & CORE --- */}
                 <div className="relative w-[340px] h-[340px] md:w-[550px] md:h-[550px] flex items-center justify-center">
 
+                    {/* SVG Connecting Lines Layer */}
+                    <svg className="absolute inset-0 w-full h-full pointer-events-none z-0" viewBox="0 0 100 100" preserveAspectRatio="none">
+                        {/* Define Gradients */}
+                        <defs>
+                            <linearGradient id="grad-line" x1="0%" y1="0%" x2="100%" y2="0%">
+                                <stop offset="0%" stopColor="rgba(var(--primary), 0)" />
+                                <stop offset="50%" stopColor="rgba(var(--primary), 0.5)" />
+                                <stop offset="100%" stopColor="rgba(var(--primary), 0)" />
+                            </linearGradient>
+                        </defs>
+
+                        {/* Connection 1: Rules (Top Left 15,15 to Center 50,50) */}
+                        <motion.line
+                            x1="15" y1="15" x2="50" y2="50"
+                            stroke="currentColor"
+                            strokeWidth="0.2"
+                            className="text-primary/20"
+                        />
+                        <motion.circle r="0.5" fill="currentColor" className="text-primary">
+                            <animateMotion
+                                dur="1.5s"
+                                repeatCount="indefinite"
+                                path="M15,15 L50,50"
+                                begin={activeStep === 1 || activeStep === 4 ? "0s" : "indefinite"}
+                            />
+                        </motion.circle>
+
+                        {/* Connection 2: Stats (Top Right 85,15 to Center 50,50) */}
+                        <motion.line
+                            x1="85" y1="15" x2="50" y2="50"
+                            stroke="currentColor"
+                            strokeWidth="0.2"
+                            className="text-primary/20"
+                        />
+                        <motion.circle r="0.5" fill="currentColor" className="text-secondary">
+                            <animateMotion
+                                dur="1.5s"
+                                repeatCount="indefinite"
+                                path="M85,15 L50,50"
+                                begin={activeStep === 2 || activeStep === 4 ? "0s" : "indefinite"}
+                            />
+                        </motion.circle>
+
+                        {/* Connection 3: ML (Bottom 50,95 to Center 50,50) */}
+                        <motion.line
+                            x1="50" y1="95" x2="50" y2="50"
+                            stroke="currentColor"
+                            strokeWidth="0.2"
+                            className="text-primary/20"
+                        />
+                        <motion.circle r="0.5" fill="currentColor" className="text-accent">
+                            <animateMotion
+                                dur="1.5s"
+                                repeatCount="indefinite"
+                                path="M50,95 L50,50"
+                                begin={activeStep === 3 || activeStep === 4 ? "0s" : "indefinite"}
+                            />
+                        </motion.circle>
+                    </svg>
+
                     {/* 1. Orbit Rings (Static Visuals) */}
-                    <div className="absolute inset-0 rounded-full border border-dashed border-primary/20" />
-                    <div className="absolute inset-12 md:inset-20 rounded-full border border-dashed border-primary/10" />
+                    <div className="absolute inset-0 rounded-full border border-dashed border-primary/20 animate-spin-slow duration-[60s]" />
+                    <div className="absolute inset-12 md:inset-20 rounded-full border border-dashed border-primary/10 animate-spin-reverse-slow duration-[50s]" />
 
                     {/* 2. CENTRAL CORE (The Invoice Processing Unit) */}
                     <div className="relative w-[180px] h-[180px] md:w-[280px] md:h-[280px] flex items-center justify-center z-10">
-                        {/* Rotating Background Sector Effect */}
-                        <div className="absolute inset-0 rounded-full bg-gradient-to-br from-primary/5 to-transparent animate-spin-slow duration-[20s]" />
+                        {/* Rotating Background Sector Effect - Cyan Tint */}
+                        <div className="absolute inset-0 rounded-full bg-gradient-to-br from-cyan-500/10 to-transparent animate-spin-slow duration-[20s]" />
                         <div className="absolute inset-2 md:inset-4 rounded-full bg-card/80 backdrop-blur-md border border-border/50 shadow-2xl flex items-center justify-center overflow-hidden">
 
                             {/* THE INVOICE CARD */}
@@ -77,9 +180,9 @@ const EnsembledAIHub = () => {
 
                                 {/* Scanning Laser */}
                                 <motion.div
-                                    className="absolute left-0 w-full h-[2px] bg-primary shadow-[0_0_10px_rgba(var(--primary),0.8)] z-20"
+                                    className="absolute left-0 w-full h-[3px] bg-gradient-to-r from-transparent via-cyan-500 to-transparent shadow-[0_0_15px_rgba(6,182,212,0.8)] z-20"
                                     animate={{ top: ["5%", "95%", "5%"], opacity: activeStep === 4 ? 0 : 1 }}
-                                    transition={{ duration: 2, repeat: Infinity, ease: "linear" }}
+                                    transition={{ duration: 1.5, repeat: Infinity, ease: "linear" }}
                                 />
 
                                 {/* CONSENSUS SHIELD OVERLAY */}
@@ -133,7 +236,7 @@ const EnsembledAIHub = () => {
                         desc="Pattern Recognition"
                         details="Predicts fraud probability using historical vendor patterns."
                         position="bottom"
-                        color="text-orange-500"
+                        color="text-cyan-500"
                     />
 
                 </div>

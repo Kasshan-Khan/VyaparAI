@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { toast } from "@/hooks/use-toast";
 import { api } from "@/lib/api";
+import logo from "@/assets/logo.png";
 
 const SignUp = () => {
   const navigate = useNavigate();
@@ -38,10 +39,6 @@ const SignUp = () => {
     form.location.trim() &&
     form.password.trim() &&
     form.confirmPassword.trim();
-
-
-
-  // ... existing imports
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -96,18 +93,17 @@ const SignUp = () => {
 
   return (
     <div className="flex min-h-screen flex-col">
-      <div className="fixed inset-0 -z-10 bg-gradient-to-br from-secondary/30 via-background to-accent/20" />
+      {/* Removed opaque background overlay to show global animation */}
 
       <header className="border-b border-border/40 bg-background/80 backdrop-blur-lg">
         <div className="mx-auto flex h-16 max-w-7xl items-center px-4 sm:px-6 lg:px-8">
           <Link to="/" className="flex items-center gap-2">
-            <ShieldCheck className="h-7 w-7 text-primary" />
-            <span className="text-xl font-bold text-foreground">VyaparAI</span>
+            <img src={logo} alt="VyaparAI" className="h-8 w-auto object-contain" />
           </Link>
         </div>
       </header>
 
-      <main className="flex flex-1 items-center justify-center px-4 py-12">
+      <main className="flex flex-1 items-center justify-center px-4 py-12 relative z-10">
         <div className="w-full max-w-lg">
           <Link
             to="/"

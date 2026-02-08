@@ -45,7 +45,7 @@ const Settings = () => {
   if (!isLoggedIn) return null;
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-transparent relative">
       <Navbar />
       <main className="mx-auto max-w-3xl px-4 py-8 sm:px-6 lg:px-8">
         <h1 className="mb-8 text-2xl font-bold text-foreground">Settings</h1>

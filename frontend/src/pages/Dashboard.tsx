@@ -40,6 +40,7 @@ import {
   Brain,
 } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
+import { generateInvoicePDF } from "@/utils/pdfGenerator";
 
 // Mock invoice data
 const mockInvoices = [
@@ -55,7 +56,7 @@ const mockInvoices = [
   { id: "INV-010", vendor: "Larsen & Toubro", type: "Sales", amount: 1120000, date: "2026-01-12", status: "Under Review", riskScore: 55, anomalyType: "Benford's Law" },
 ];
 
-type SortField = "_id" | "vendor" | "amount" | "invoiceDate" | "riskScore";
+type SortField = "_id" | "vendor" | "amount" | "invoiceDate" | "riskScore" | "createdAt";
 type SortDir = "asc" | "desc";
 
 const container = {
@@ -81,8 +82,6 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 
-// ... existing imports ...
-
 const Dashboard = () => {
   const { isLoggedIn, user } = useAuth();
   const navigate = useNavigate();
@@ -96,10 +95,10 @@ const Dashboard = () => {
 
   const [search, setSearch] = useState("");
   const [typeFilter, setTypeFilter] = useState<"All" | "Sales" | "Purchase">("All");
-  const [sortField, setSortField] = useState<SortField>("invoiceDate" as any);
+  const [sortField, setSortField] = useState<SortField>("createdAt"); // Default to Upload Date
   const [sortDir, setSortDir] = useState<SortDir>("desc");
 
-  const toggleSort = (field: SortField | "_id") => {
+  const toggleSort = (field: SortField) => {
     if (sortField === field) {
       setSortDir(sortDir === "asc" ? "desc" : "asc");
     } else {
@@ -170,7 +169,7 @@ const Dashboard = () => {
   const totalPurchases = invoices
     .filter((i) => i.type === "Purchase")
     .reduce((sum, i) => sum + (i.amount || 0), 0);
-  const flaggedCount = invoices.filter((i) => (i.riskScore || 0) >= 70).length;
+  const flaggedCount = invoices.filter((i) => (i.riskScore || i.risk_score || 0) >= 70).length;
   const pendingCount = invoices.filter(
     (i) => i.status === "Pending" || i.status === "Under Review" || i.status === "Processing"
   ).length;
@@ -207,6 +206,7 @@ const Dashboard = () => {
         title: "Upload Successful",
         description: `${file.name} has been uploaded securely.`,
       });
+      fetchInvoices(); // Refresh list
     } catch (error: any) {
       console.error(error);
       toast({
@@ -251,11 +251,7 @@ const Dashboard = () => {
   if (!isLoggedIn) return null;
 
   return (
-    <div className="min-h-screen bg-background relative overflow-hidden">
-      {/* Background Gradients */}
-      <div className="fixed inset-0 -z-10 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-primary/10 via-background to-background" />
-      <div className="fixed inset-0 -z-10 bg-[radial-gradient(ellipse_at_bottom_left,_var(--tw-gradient-stops))] from-accent/5 via-background to-background" />
-
+    <div className="min-h-screen bg-transparent relative overflow-hidden">
       <Navbar />
 
       <motion.main
@@ -335,35 +331,12 @@ const Dashboard = () => {
           </Card>
         </motion.div>
 
-        {/* AI Insights Section */}
-        <motion.div variants={item} className="mb-8">
-          <h2 className="text-lg font-semibold text-foreground mb-4 flex items-center gap-2">
-            <Brain className="h-5 w-5 text-primary" />
-            AI Insights
-          </h2>
-          <div className="grid gap-4 sm:grid-cols-3">
-            {[
-              { text: "Vendor X shows 32% increase in invoice value this quarter.", color: "border-l-4 border-l-cyan-500", highlight: "32% increase", highlightColor: "text-cyan-500" },
-              { text: "Duplicate invoice pattern detected across 3 vendors.", color: "border-l-4 border-l-red-500", highlight: "3 vendors", highlightColor: "text-red-500" },
-              { text: "High anomaly spike this month (+15% vs avg).", color: "border-l-4 border-l-amber-500", highlight: "+15%", highlightColor: "text-amber-500" }
-            ].map((insight, i) => (
-              <Card key={i} className={`rounded-lg bg-card border-border shadow-sm hover:shadow-md transition-shadow ${insight.color}`}>
-                <CardContent className="pt-6">
-                  <p className="text-sm font-medium text-foreground leading-relaxed">
-                    {insight.text.split(insight.highlight)[0]}
-                    <span className={`font-bold ${insight.highlightColor}`}>{insight.highlight}</span>
-                    {insight.text.split(insight.highlight)[1]}
-                  </p>
-                </CardContent>
-              </Card>
-            ))}
-          </div>
-        </motion.div>
+
 
         {/* Upload Section */}
         <motion.div variants={item} className="mb-8 grid gap-4 sm:grid-cols-2">
           <Card
-            className="cursor-pointer border-dashed border-2 border-primary/20 bg-primary/5 transition-all hover:border-primary/50 hover:bg-primary/10 active:scale-[0.99] rounded-xl"
+            className="cursor-pointer border-dashed border-2 border-primary/20 bg-card/60 backdrop-blur-md transition-all hover:border-primary/50 hover:bg-card/80 active:scale-[0.99] rounded-xl"
             onClick={() => handleUploadClick("Sales")}
           >
             <CardContent className="flex flex-col items-center justify-center py-10">
@@ -382,7 +355,7 @@ const Dashboard = () => {
           </Card>
 
           <Card
-            className="cursor-pointer border-dashed border-2 border-accent/20 bg-accent/5 transition-all hover:border-accent/50 hover:bg-accent/10 active:scale-[0.99] rounded-xl"
+            className="cursor-pointer border-dashed border-2 border-accent/20 bg-card/60 backdrop-blur-md transition-all hover:border-accent/50 hover:bg-card/80 active:scale-[0.99] rounded-xl"
             onClick={() => handleUploadClick("Purchase")}
           >
             <CardContent className="flex flex-col items-center justify-center py-10">
@@ -454,7 +427,7 @@ const Dashboard = () => {
                             <button
                               className="flex items-center gap-1 font-semibold text-foreground/80 hover:text-foreground transition-colors"
                               onClick={() => [0, 2, 3, 7].includes(i) && toggleSort(
-                                ["id", "", "amount", "date", "", "", "riskScore"][i] as SortField
+                                ["id", "", "amount", "createdAt", "", "", "riskScore"][i] as SortField
                               )}
                             >
                               {head} <ArrowUpDown className="h-3 w-3 opacity-50" />
@@ -470,7 +443,7 @@ const Dashboard = () => {
                     {filteredInvoices.map((inv) => (
                       <TableRow
                         key={inv._id || inv.id}
-                        className={`transition-colors hover:bg-muted/30 ${inv.riskScore >= 70 ? "bg-destructive/5 hover:bg-destructive/10" : ""}`}
+                        className={`transition-colors hover:bg-muted/30 ${(inv.riskScore || inv.risk_score || 0) >= 70 ? "bg-destructive/5 hover:bg-destructive/10" : ""}`}
                       >
                         <TableCell className="font-mono text-sm font-medium">
                           {inv.invoice_id || inv.id || String(inv._id).substring(0, 8).toUpperCase()}
@@ -491,7 +464,7 @@ const Dashboard = () => {
                         </TableCell>
                         <TableCell>{getStatusBadge(inv.status)}</TableCell>
                         <TableCell className="text-xs font-medium text-muted-foreground">{inv.anomalyType}</TableCell>
-                        <TableCell>{getRiskBadge(inv.riskScore || 0)}</TableCell>
+                        <TableCell>{getRiskBadge(inv.riskScore || inv.risk_score || 0)}</TableCell>
                         <TableCell>
                           <div className="flex items-center gap-1">
                             <Button
@@ -504,13 +477,15 @@ const Dashboard = () => {
                             >
                               <Eye className="h-4 w-4" />
                             </Button>
+
                             <Button
                               variant="ghost"
                               size="icon"
                               className="h-8 w-8 text-muted-foreground hover:text-foreground"
-                              onClick={() =>
-                                toast({ title: "Download", description: `Downloading ${inv.id}` })
-                              }
+                              onClick={() => {
+                                toast({ title: "Generating Report", description: `Creating PDF for ${inv.id || "Invoice"}` });
+                                generateInvoicePDF(inv);
+                              }}
                             >
                               <Download className="h-4 w-4" />
                             </Button>

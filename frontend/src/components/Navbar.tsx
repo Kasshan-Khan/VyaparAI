@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "@/lib/auth";
 import { useTheme } from "@/components/theme-provider";
-import logo from "@/assets/logo.jpeg";
+import logo from "@/assets/logo.png";
 import {
   Popover,
   PopoverContent,
@@ -39,10 +39,10 @@ const Navbar = () => {
     : "U";
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b border-border/40 bg-background/80 backdrop-blur-md supports-[backdrop-filter]:bg-background/60">
+    <header className="sticky top-0 z-50 w-full border-b border-border/40 bg-white/80 dark:bg-[#020817]/90 backdrop-blur-xl shadow-sm">
       <div className="mx-auto flex h-20 w-full items-center justify-between px-4 sm:px-6 lg:px-8">
         <Link to="/" className="flex items-center gap-2">
-          <img src={logo} alt="VyaparAI" className="h-12 w-auto object-contain" />
+          <img src={logo} alt="VyaparAI" className="h-10 w-auto object-contain" />
         </Link>
 
         {/* Desktop Nav */}
@@ -51,7 +51,7 @@ const Navbar = () => {
             <a
               key={link.href}
               href={link.href}
-              className="text-sm font-semibold text-muted-foreground transition-colors hover:text-accent"
+              className="text-sm font-semibold text-foreground/80 transition-colors hover:text-accent"
             >
               {link.label}
             </a>
@@ -59,7 +59,7 @@ const Navbar = () => {
           {isLoggedIn && (
             <Link
               to="/dashboard"
-              className="text-sm font-semibold text-muted-foreground transition-colors hover:text-accent"
+              className="text-sm font-semibold text-foreground/80 transition-colors hover:text-accent"
             >
               Dashboard
             </Link>
@@ -146,67 +146,69 @@ const Navbar = () => {
       </div>
 
       {/* Mobile Menu */}
-      {mobileOpen && (
-        <div className="border-t border-border bg-background px-4 pb-4 md:hidden">
-          <nav className="flex flex-col gap-1 pt-4">
-            {navLinks.map((link) => (
-              <a
-                key={link.href}
-                href={link.href}
-                onClick={() => setMobileOpen(false)}
-                className="rounded-md px-3 py-3 text-base font-semibold text-muted-foreground transition-colors hover:bg-muted hover:text-accent"
-              >
-                {link.label}
-              </a>
-            ))}
-            {isLoggedIn && (
-              <Link
-                to="/dashboard"
-                onClick={() => setMobileOpen(false)}
-                className="rounded-md px-3 py-3 text-base font-semibold text-muted-foreground transition-colors hover:bg-muted hover:text-accent"
-              >
-                Dashboard
-              </Link>
-            )}
-            <div className="flex items-center justify-between px-3 py-3">
-              <span className="text-base font-semibold text-muted-foreground">Appearance</span>
-              <Button
-                variant="ghost"
-                size="icon"
-                onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
-                className="rounded-full w-9 h-9 border border-border/50 bg-background/50 backdrop-blur-sm"
-              >
-                <Sun className="h-4 w-4 rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" />
-                <Moon className="absolute h-4 w-4 rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" />
-              </Button>
-            </div>
-          </nav>
-          <div className="mt-6 flex flex-col gap-3">
-            {isLoggedIn ? (
-              <>
-                <Link to="/profile" onClick={() => setMobileOpen(false)}>
-                  <Button variant="outline" className="w-full gap-2 rounded-md h-11 border-input text-muted-foreground">
-                    <User className="h-4 w-4" /> Profile
-                  </Button>
+      {
+        mobileOpen && (
+          <div className="border-t border-border bg-background px-4 pb-4 md:hidden">
+            <nav className="flex flex-col gap-1 pt-4">
+              {navLinks.map((link) => (
+                <a
+                  key={link.href}
+                  href={link.href}
+                  onClick={() => setMobileOpen(false)}
+                  className="rounded-md px-3 py-3 text-base font-semibold text-muted-foreground transition-colors hover:bg-muted hover:text-accent"
+                >
+                  {link.label}
+                </a>
+              ))}
+              {isLoggedIn && (
+                <Link
+                  to="/dashboard"
+                  onClick={() => setMobileOpen(false)}
+                  className="rounded-md px-3 py-3 text-base font-semibold text-muted-foreground transition-colors hover:bg-muted hover:text-accent"
+                >
+                  Dashboard
                 </Link>
-                <Button variant="destructive" className="w-full gap-2 rounded-md h-11" onClick={handleLogout}>
-                  <LogOut className="h-4 w-4" /> Logout
+              )}
+              <div className="flex items-center justify-between px-3 py-3">
+                <span className="text-base font-semibold text-muted-foreground">Appearance</span>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+                  className="rounded-full w-9 h-9 border border-border/50 bg-background/50 backdrop-blur-sm"
+                >
+                  <Sun className="h-4 w-4 rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" />
+                  <Moon className="absolute h-4 w-4 rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" />
                 </Button>
-              </>
-            ) : (
-              <>
-                <Button variant="outline" className="w-full rounded-md h-11 border-input text-muted-foreground font-semibold" asChild>
-                  <Link to="/login">Login</Link>
-                </Button>
-                <Button className="w-full rounded-md h-11 bg-accent text-accent-foreground font-bold shadow-md hover:bg-accent/90" asChild>
-                  <Link to="/signup">Sign Up</Link>
-                </Button>
-              </>
-            )}
+              </div>
+            </nav>
+            <div className="mt-6 flex flex-col gap-3">
+              {isLoggedIn ? (
+                <>
+                  <Link to="/profile" onClick={() => setMobileOpen(false)}>
+                    <Button variant="outline" className="w-full gap-2 rounded-md h-11 border-input text-muted-foreground">
+                      <User className="h-4 w-4" /> Profile
+                    </Button>
+                  </Link>
+                  <Button variant="destructive" className="w-full gap-2 rounded-md h-11" onClick={handleLogout}>
+                    <LogOut className="h-4 w-4" /> Logout
+                  </Button>
+                </>
+              ) : (
+                <>
+                  <Button variant="outline" className="w-full rounded-md h-11 border-input text-muted-foreground font-semibold" asChild>
+                    <Link to="/login">Login</Link>
+                  </Button>
+                  <Button className="w-full rounded-md h-11 bg-accent text-accent-foreground font-bold shadow-md hover:bg-accent/90" asChild>
+                    <Link to="/signup">Sign Up</Link>
+                  </Button>
+                </>
+              )}
+            </div>
           </div>
-        </div>
-      )}
-    </header>
+        )
+      }
+    </header >
   );
 };
 

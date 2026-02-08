@@ -337,15 +337,21 @@ async def process_user_query(query_text: str):
         
         # Try legacy service functions if available
         try:
-            intent = detect_intent(query)
-            entities = extract_entities(query)
             if intent == "GET_VENDOR_TRUST":
-                return get_vendor_trust(entities.get("vendor_name"))
-            if intent == "GET_LOW_TRUST_VENDORS":
-                return get_low_trust_vendors(60)
-            if intent == "GET_INVOICE_STATUS":
-                return get_invoice_status(entities.get("invoice_id"))
-        except:
+                res = get_vendor_trust(entities.get("vendor_name"))
+            elif intent == "GET_LOW_TRUST_VENDORS":
+                res = get_low_trust_vendors(60)
+            elif intent == "GET_INVOICE_STATUS":
+                res = get_invoice_status(entities.get("invoice_id"))
+            else:
+                res = None
+
+            if res:
+                if isinstance(res, dict) and "response" in res:
+                    return res
+                return {"response": str(res)}
+        except Exception as e:
+            logger.error(f"Legacy Intent Error: {e}")
             pass
         
         # Use Gemini for complex or unmatched queries (Hinglish context)
@@ -376,7 +382,10 @@ User question: {query_text}
 Provide a helpful response in Hinglish (Hindi+English mix), 2-3 sentences max. Be friendly!"""
                 
                 response = model.generate_content(context_prompt)
-                return {"response": response.text}
+                extracted_text = response.text.strip()
+                if not extracted_text:
+                     return {"response": "Mujhe samajh nahi aaya. Thoda aur clear bol sakte ho? 🤔"}
+                return {"response": extracted_text}
             except Exception as e:
                 logger.error(f"Gemini chat error: {e}")
         

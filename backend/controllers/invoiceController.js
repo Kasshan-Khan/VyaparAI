@@ -15,13 +15,15 @@ const uploadInvoice = async (req, res) => {
 
         // 1. Call Python NLP Engine (Gemini Integrated)
         let extractedData = {};
+        const PYTHON_URL = process.env.PYTHON_SERVICE_URL || "http://127.0.0.1:8000";
+
         try {
             const formData = new FormData();
             formData.append('file', fs.createReadStream(req.file.path));
 
-            console.log("Calling Python NLP Engine at http://127.0.0.1:8000/upload-invoice ...");
+            console.log(`Calling Python NLP Engine at ${PYTHON_URL}/upload-invoice ...`);
             // Python service handles Gemini extraction
-            const pythonResponse = await axios.post('http://127.0.0.1:8000/upload-invoice', formData, {
+            const pythonResponse = await axios.post(`${PYTHON_URL}/upload-invoice`, formData, {
                 headers: {
                     ...formData.getHeaders()
                 }
@@ -37,14 +39,14 @@ const uploadInvoice = async (req, res) => {
             }
         } catch (pyErr) {
             console.error("Python Service Connection Error:", pyErr.message);
-            console.error("Python Service URL:", 'http://127.0.0.1:8000/upload-invoice');
-            console.error("Troubleshooting: Is Python service running? Check with: netstat -ano | findstr :8000");
+            console.error("Python Service URL:", `${PYTHON_URL}/upload-invoice`);
+            console.error(`Troubleshooting: Is Python service running at ${PYTHON_URL}?`);
 
             if (pyErr.code === 'ECONNREFUSED') {
                 return res.status(503).json({
                     msg: "OCR Service Unavailable - Python service not running",
-                    error: "Please start the Python service from models/Chatbot directory",
-                    hint: "Run: uvicorn app:app --host 127.0.0.1 --port 8000",
+                    error: "Please start the Python service",
+                    hint: `Run: uvicorn app:app --host 127.0.0.1 --port 8000 (Check ${PYTHON_URL})`,
                     details: pyErr.message
                 });
             }

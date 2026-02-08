@@ -54,3 +54,51 @@ Items Found: 7
 Risk Score: 100
 Risk Reasons: ['Missing Invoice Date', 'Duplicate Invoice: 008272']
 Full JSON: {"invoice_number": "008272", "customer_name": "CASH SALE", "vendor_name": "PALM\u0130YE CAFE RESTAURANT", "date": null, "total_amount": 2430.0, "tax_amount": null, "subtotal_amount": null, "currency": "TRY", "items": [{"description": "Bold Me\u015frubat", "quantity": 1, "unitPrice": 630.0, "amount": 630.0}, {"description": "Bira", "quantity": 1, "unitPrice": 280.0, "amount": 280.0}, {"description": "Humus", "quantity": 1, "unitPrice": 220.0, "amount": 220.0}, {"description": "Su B\u00f6re\u011fi", "quantity": 1, "unitPrice": 302.0, "amount": 302.0}, {"description": "K\u00f6fte", "quantity": 1, "unitPrice": 650.0, "amount": 650.0}, {"description": "Su", "quantity": 1, "unitPrice": 130.0, "amount": 130.0}, {"description": "Tatl\u0131", "quantity": 1, "unitPrice": 220.0, "amount": 220.0}], "is_duplicate": true, "riskScore": 100, "riskReasons": ["Missing Invoice Date", "Duplicate Invoice: 008272"]}
+
+--- Invoice Debug 2026-02-08 08:43:08.351403 ---
+Raw Date: 1948-03-31
+Parsed Date Object: 1948-03-31 00:00:00
+Items Found: 7
+Risk Score: 25
+Risk Reasons: ['Old Invoice (>1 year): 1948-03-31', 'Unusually Low Amount: 0.48']
+Full JSON: {"invoice_number": "58", "customer_name": "Sam Henry", "vendor_name": "S. HOLLEY & SON", "date": "1948-03-31", "total_amount": 0.48, "tax_amount": 0.0, "subtotal_amount": 0.48, "currency": "GBP", "items": [{"description": "Wlug + Marie", "quantity": 1, "unitPrice": 0.23, "amount": 0.23}, {"description": "Radio Times", "quantity": 1, "unitPrice": 0.04, "amount": 0.04}, {"description": "Chronicle", "quantity": 1, "unitPrice": 0.03, "amount": 0.03}, {"description": "Listener", "quantity": 1, "unitPrice": 0.05, "amount": 0.05}, {"description": "Home Chat", "quantity": 1, "unitPrice": 0.06, "amount": 0.06}, {"description": "Housewife", "quantity": 1, "unitPrice": 0.05, "amount": 0.05}, {"description": "Delivery charge", "quantity": 1, "unitPrice": 0.02, "amount": 0.02}], "is_duplicate": false, "riskScore": 25, "riskReasons": ["Old Invoice (>1 year): 1948-03-31", "Unusually Low Amount: 0.48"]}
+
+--- Invoice Debug 2026-02-08 08:47:45.189044 ---
+Raw Date: 2026-08-02
+Parsed Date Object: 2026-08-02 00:00:00
+Items Found: 7
+Risk Score: 100
+Risk Reasons: ['Future Date: 2026-08-02', 'Issued on Weekend: 2026-08-02', 'Duplicate Invoice: 008272']
+Full JSON: {"invoice_number": "008272", "customer_name": "CASH SALE", "vendor_name": null, "date": "2026-08-02", "total_amount": 2430.0, "tax_amount": 0.0, "subtotal_amount": 0.0, "currency": "INR", "items": [{"description": "Bold Me_rubat", "quantity": 1, "unitPrice": 630.0, "amount": 630.0}, {"description": "Bira", "quantity": 1, "unitPrice": 280.0, "amount": 280.0}, {"description": "Humus", "quantity": 1, "unitPrice": 220.0, "amount": 220.0}, {"description": "Su B\u00f6re i", "quantity": 1, "unitPrice": 302.0, "amount": 302.0}, {"description": "K\u00f6fte", "quantity": 1, "unitPrice": 650.0, "amount": 650.0}, {"description": "Su", "quantity": 1, "unitPrice": 130.0, "amount": 130.0}, {"description": "Tatl1", "quantity": 1, "unitPrice": 220.0, "amount": 220.0}], "is_duplicate": true, "riskScore": 100, "riskReasons": ["Future Date: 2026-08-02", "Issued on Weekend: 2026-08-02", "Duplicate Invoice: 008272"]}
+
+--- Invoice Debug 2026-02-08 08:52:08.255344 ---
+Raw Date: 2022-01-05
+Parsed Date Object: 2022-01-05 00:00:00
+Items Found: 2
+Risk Score: 100
+Risk Reasons: ['Old Invoice (>1 year): 2022-01-05', 'Suspicious Round Amount: 95000.0', 'Duplicate Invoice: 2034']
+Full JSON: {"invoice_number": "2034", "customer_name": "Pratyush Srivastava", "vendor_name": null, "date": "2022-01-05", "total_amount": 95000, "tax_amount": null, "subtotal_amount": 95000, "currency": null, "items": [{"description": "Apple laptop", "quantity": 1, "unitPrice": 20000, "amount": 20000}, {"description": "HP Laptop", "quantity": 5, "unitPrice": 75000, "amount": 75000}], "is_duplicate": true, "riskScore": 100, "riskReasons": ["Old Invoice (>1 year): 2022-01-05", "Suspicious Round Amount: 95000.0", "Duplicate Invoice: 2034"]}
+
+--- Invoice Debug 2026-02-08 09:14:29.522416 ---
+Raw Date: 2022-01-05
+Parsed Date Object: 2022-01-05 00:00:00
+Items Found: 2
+Risk Score: 100
+Risk Reasons: ['Old Invoice (>1 year): 2022-01-05', 'Suspicious Round Amount: 95000.0', 'Duplicate Invoice: 2034']
+Full JSON: {"invoice_number": "2034", "customer_name": "Pratyush Srivastava", "vendor_name": null, "date": "2022-01-05", "total_amount": 95000, "tax_amount": null, "subtotal_amount": 95000, "currency": null, "items": [{"description": "Apple laptop", "quantity": 1, "unitPrice": 20000, "amount": 20000}, {"description": "HP laptop", "quantity": 5, "unitPrice": 15000, "amount": 75000}], "is_duplicate": true, "riskScore": 100, "riskReasons": ["Old Invoice (>1 year): 2022-01-05", "Suspicious Round Amount: 95000.0", "Duplicate Invoice: 2034"]}
+
+--- Invoice Debug 2026-02-08 09:29:18.744342 ---
+Raw Date: 2022-05-01
+Parsed Date Object: 2022-05-01 00:00:00
+Items Found: 2
+Risk Score: 100
+Risk Reasons: ['Old Invoice (>1 year): 2022-05-01', 'Issued on Weekend: 2022-05-01', 'Suspicious Round Amount: 95000.0', 'Duplicate Invoice: 2034']
+Full JSON: {"invoice_number": "2034", "customer_name": "Pratyush Srivastava", "vendor_name": null, "date": "2022-05-01", "total_amount": 95000, "tax_amount": null, "subtotal_amount": 95000, "currency": null, "items": [{"description": "Apple laptop", "quantity": 1, "unitPrice": 20000, "amount": 20000}, {"description": "Hp laptop", "quantity": 5, "unitPrice": 75000, "amount": 75000}], "is_duplicate": true, "riskScore": 100, "riskReasons": ["Old Invoice (>1 year): 2022-05-01", "Issued on Weekend: 2022-05-01", "Suspicious Round Amount: 95000.0", "Duplicate Invoice: 2034"]}
+
+--- Invoice Debug 2026-02-08 09:37:02.407534 ---
+Raw Date: 2022-05-01
+Parsed Date Object: 2022-05-01 00:00:00
+Items Found: 2
+Risk Score: 100
+Risk Reasons: ['Old Invoice (>1 year): 2022-05-01', 'Issued on Weekend: 2022-05-01', 'Suspicious Round Amount: 95000.0', 'Duplicate Invoice: 2034']
+Full JSON: {"invoice_number": "2034", "customer_name": "Pratyush Srivastava", "vendor_name": null, "date": "2022-05-01", "total_amount": 95000, "tax_amount": null, "subtotal_amount": 95000, "currency": null, "items": [{"description": "Apple laptop", "quantity": 1, "unitPrice": 20000, "amount": 20000}, {"description": "Hp laptop", "quantity": 5, "unitPrice": 75000, "amount": 75000}], "is_duplicate": true, "riskScore": 100, "riskReasons": ["Old Invoice (>1 year): 2022-05-01", "Issued on Weekend: 2022-05-01", "Suspicious Round Amount: 95000.0", "Duplicate Invoice: 2034"]}

@@ -1,4 +1,5 @@
-const API_URL = "http://localhost:5000/api/auth";
+const API_URL = (import.meta.env.VITE_BACKEND_URL || "http://localhost:5000") + "/api/auth";
+const CHATBOT_URL = import.meta.env.VITE_CHATBOT_URL || "http://127.0.0.1:8000";
 
 export const api = {
     signup: async (userData: any) => {
@@ -91,7 +92,7 @@ export const api = {
     },
 
     sendChatMessage: async (message: string) => {
-        const response = await fetch("http://127.0.0.1:8000/chat", {
+        const response = await fetch(`${CHATBOT_URL}/chat`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ message }),
@@ -108,7 +109,7 @@ export const api = {
         const formData = new FormData();
         formData.append("file", audioBlob, "recording.webm");
 
-        const response = await fetch("http://127.0.0.1:8000/chat-audio", {
+        const response = await fetch(`${CHATBOT_URL}/chat-audio`, {
             method: "POST",
             body: formData,
         });
